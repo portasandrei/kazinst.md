@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "kazinst",
+      "runtimeExecutable": "D:/Projects/claude/kazinst-data/bin/serve.bat",
+      "runtimeArgs": ["D:\\Projects\\claude\\kazinst.md", "8000"],
+      "port": 8000
+    }
+  ]
+}

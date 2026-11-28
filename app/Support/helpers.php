@@ -1,0 +1,91 @@
+<?php
+
+use App\Models\Setting;
+
+if (! function_exists('localized_url')) {
+    /** URL for a path in a locale. Romanian (default) has no prefix, Russian uses /ru. */
+    function localized_url(string $path = '', ?string $locale = null): string
+    {
+        $locale ??= app()->getLocale();
+        $path = trim($path, '/');
+        $prefix = $locale === config('shop.default_locale') ? '' : $locale;
+
+        return url(trim($prefix.'/'.$path, '/') ?: '/');
+    }
+}
+
+if (! function_exists('switch_locale_url')) {
+    /** Current URL translated into another locale (same path, other prefix). */
+    function switch_locale_url(string $locale): string
+    {
+        $path = trim(request()->path(), '/');
+        foreach (config('shop.locales') as $l) {
+            if ($path === $l || str_starts_with($path, $l.'/')) {
+                $path = substr($path, strlen($l) + 1);
+                break;
+            }
+        }
+
+        return localized_url($path, $locale);
+    }
+}
+
+if (! function_exists('media_url')) {
+    /** Resized WebP thumbnail URL (generated on first request, then served statically). */
+    function media_url(?string $path, int $width = 600): string
+    {
+        if (! $path) {
+            return asset('images/placeholder.svg');
+        }
+        if (str_starts_with($path, 'http')) {
+            return $path;
+        }
+        $width = collect(config('shop.image_widths'))->first(fn ($w) => $w >= $width) ?? max(config('shop.image_widths'));
+
+        return asset('thumbs/'.$width.'/'.implode('/', array_map('rawurlencode', explode('/', $path))).'.webp');
+    }
+}
+
+if (! function_exists('media_original')) {
+    function media_original(?string $path): string
+    {
+        return $path ? asset('storage/media/'.implode('/', array_map('rawurlencode', explode('/', $path)))) : asset('images/placeholder.svg');
+    }
+}
+
+if (! function_exists('format_price')) {
+    function format_price(mixed $amount, bool $currency = true): string
+    {
+        if ($amount === null || $amount === '') {
+            return '—';
+        }
+        $amount = (float) $amount;
+        $decimals = floor($amount) == $amount ? 0 : 2;
+
+        return number_format($amount, $decimals, ',', ' ').($currency ? ' lei' : '');
+    }
+}
+
+if (! function_exists('setting')) {
+    function setting(string $key, mixed $default = null): mixed
+    {
+        try {
+            $all = Setting::allCached();
+        } catch (Throwable) {
+            return $default;
+        }
+        $value = $all[$key] ?? null;
+        if ($value === null || $value === '') {
+            $value = config("shop.defaults.{$key}");
+        }
+
+        return ($value === null || $value === '') ? $default : $value;
+    }
+}
+
+if (! function_exists('tel_href')) {
+    function tel_href(?string $phone): string
+    {
+        return 'tel:'.preg_replace('/[^\d+]/', '', (string) $phone);
+    }
+}

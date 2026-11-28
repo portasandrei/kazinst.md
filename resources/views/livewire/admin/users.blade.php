@@ -1,0 +1,43 @@
+<div>
+    <x-admin.header title="Utilizatori" subtitle="Cine are acces la panou și ce poate face.">
+        <x-slot:actions><button wire:click="create" class="btn-primary h-10"><x-icon name="plus" class="size-4" /> Utilizator nou</button></x-slot:actions>
+    </x-admin.header>
+
+    <div class="mb-6 grid gap-4 md:grid-cols-3">
+        @foreach ($roles as $r)
+            <div class="adm-card p-4"><p class="font-semibold">{{ $r->label() }}</p><p class="mt-1 text-sm text-ink-500">{{ $r->description() }}</p></div>
+        @endforeach
+    </div>
+
+    <div class="grid gap-6 xl:grid-cols-[1fr_24rem]">
+        <div class="adm-card overflow-hidden">
+            <table class="w-full">
+                <thead class="border-b border-ink-100 bg-ink-50/60"><tr><x-admin.th>Nume</x-admin.th><x-admin.th>Rol</x-admin.th><x-admin.th>Status</x-admin.th><th></th></tr></thead>
+                <tbody class="divide-y divide-ink-100">
+                    @foreach ($users as $u)
+                        <tr wire:key="u-{{ $u->id }}">
+                            <td class="adm-td"><p class="font-medium">{{ $u->name }}</p><p class="text-xs text-ink-500">{{ $u->email }}</p></td>
+                            <td class="adm-td"><x-admin.badge :tone="$u->role === \App\Enums\Role::Admin ? 'ember' : 'ink'">{{ $u->role->label() }}</x-admin.badge></td>
+                            <td class="adm-td"><x-admin.badge :tone="$u->is_active ? 'moss' : 'rust'">{{ $u->is_active ? 'Activ' : 'Dezactivat' }}</x-admin.badge></td>
+                            <td class="adm-td text-right"><button wire:click="edit({{ $u->id }})" class="btn-ghost btn-sm">Editează</button></td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+        @if ($showForm)
+            <form wire:submit="save" class="adm-card space-y-4 self-start p-5">
+                <h2 class="font-semibold" style="font-family: var(--font-sans); letter-spacing: 0">{{ $editingId ? 'Editează utilizator' : 'Utilizator nou' }}</h2>
+                <div><label class="label" for="un">Nume</label><input id="un" wire:model="name" class="field">@error('name')<p class="mt-1 text-xs text-rust-600">{{ $message }}</p>@enderror</div>
+                <div><label class="label" for="ue">Email</label><input id="ue" type="email" wire:model="email" class="field" autocomplete="off">@error('email')<p class="mt-1 text-xs text-rust-600">{{ $message }}</p>@enderror</div>
+                <div><label class="label" for="ur">Rol</label>
+                    <select id="ur" wire:model="role" class="field">@foreach ($roles as $r)<option value="{{ $r->value }}">{{ $r->label() }}</option>@endforeach</select>
+                    @error('role')<p class="mt-1 text-xs text-rust-600">{{ $message }}</p>@enderror</div>
+                <div><label class="label" for="up">{{ $editingId ? 'Parolă nouă (opțional)' : 'Parolă' }}</label><input id="up" type="password" wire:model="password" class="field" autocomplete="new-password">
+                    <p class="mt-1 text-xs text-ink-500">Minim 10 caractere, litere și cifre.</p>@error('password')<p class="mt-1 text-xs text-rust-600">{{ $message }}</p>@enderror</div>
+                <label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model="isActive" class="size-4 rounded border-ink-300 text-ember-500"> Cont activ</label>
+                <div class="flex justify-end gap-2"><button type="button" wire:click="$set('showForm', false)" class="btn-ghost">Anulează</button><button class="btn-primary">Salvează</button></div>
+            </form>
+        @endif
+    </div>
+</div>

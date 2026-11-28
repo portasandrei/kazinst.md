@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Enums;
+
+enum Role: string
+{
+    case Admin = 'admin';
+    case Manager = 'manager';
+    case Editor = 'editor';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Admin => 'Administrator',
+            self::Manager => 'Manager magazin',
+            self::Editor => 'Editor conținut',
+        };
+    }
+
+    public function description(): string
+    {
+        return match ($this) {
+            self::Admin => 'Acces complet: utilizatori, setări, toate modulele.',
+            self::Manager => 'Produse, stocuri, prețuri, comenzi, lead-uri, chat.',
+            self::Editor => 'Pagini, meniuri, SEO, texte produse, lead-uri.',
+        };
+    }
+
+    /** Permissions granted per role. Admin gets everything. */
+    public function can(string $ability): bool
+    {
+        if ($this === self::Admin) {
+            return true;
+        }
+
+        $map = [
+            self::Manager->value => ['dashboard', 'products', 'products.content', 'stock', 'categories', 'attributes', 'orders', 'leads', 'chats', 'seo'],
+            self::Editor->value => ['dashboard', 'pages', 'menus', 'seo', 'products.content', 'leads'],
+        ];
+
+        return in_array($ability, $map[$this->value], true);
+    }
+}

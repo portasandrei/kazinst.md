@@ -1,0 +1,176 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/onest';
+@import '@fontsource-variable/unbounded';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/livewire/src/**/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/*
+ * Kazinst design tokens.
+ * Warm "ember" accent for heat, tinted ink neutrals (never pure black/grey), one cool tone for cooling products.
+ */
+@theme {
+    --font-sans: 'Onest Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Unbounded Variable', 'Onest Variable', ui-sans-serif, sans-serif;
+
+    --color-ink-950: oklch(0.19 0.018 255);
+    --color-ink-900: oklch(0.24 0.02 255);
+    --color-ink-800: oklch(0.32 0.02 255);
+    --color-ink-700: oklch(0.42 0.018 255);
+    --color-ink-600: oklch(0.52 0.016 255);
+    --color-ink-500: oklch(0.62 0.012 255);
+    --color-ink-400: oklch(0.72 0.01 255);
+    --color-ink-300: oklch(0.83 0.008 255);
+    --color-ink-200: oklch(0.905 0.006 255);
+    --color-ink-100: oklch(0.95 0.005 80);
+    --color-ink-50: oklch(0.977 0.004 80);
+
+    --color-ember-50: oklch(0.97 0.02 55);
+    --color-ember-100: oklch(0.935 0.045 55);
+    --color-ember-200: oklch(0.87 0.09 52);
+    --color-ember-300: oklch(0.79 0.14 48);
+    --color-ember-400: oklch(0.71 0.18 42);
+    --color-ember-500: oklch(0.645 0.2 38);
+    --color-ember-600: oklch(0.575 0.195 34);
+    --color-ember-700: oklch(0.49 0.17 32);
+    --color-ember-800: oklch(0.4 0.13 32);
+    --color-ember-900: oklch(0.32 0.095 32);
+
+    --color-frost-50: oklch(0.97 0.015 230);
+    --color-frost-100: oklch(0.93 0.035 230);
+    --color-frost-500: oklch(0.6 0.13 235);
+    --color-frost-700: oklch(0.45 0.11 240);
+
+    --color-moss-50: oklch(0.97 0.025 150);
+    --color-moss-100: oklch(0.93 0.05 150);
+    --color-moss-600: oklch(0.55 0.13 150);
+    --color-moss-700: oklch(0.47 0.11 150);
+
+    --color-amber-50: oklch(0.98 0.03 90);
+    --color-amber-600: oklch(0.65 0.14 75);
+
+    --color-rust-50: oklch(0.97 0.02 25);
+    --color-rust-600: oklch(0.55 0.19 25);
+
+    --radius-card: 0.875rem;
+    --shadow-lift: 0 1px 2px oklch(0.2 0.02 255 / 0.06), 0 8px 24px -8px oklch(0.2 0.02 255 / 0.14);
+    --shadow-pop: 0 2px 4px oklch(0.2 0.02 255 / 0.08), 0 24px 48px -12px oklch(0.2 0.02 255 / 0.28);
+
+    --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@layer base {
+    html {
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        scroll-behavior: smooth;
+    }
+    body {
+        @apply bg-ink-50 text-ink-900 font-sans;
+        font-feature-settings: 'ss01', 'cv11';
+    }
+    h1, h2, h3, .font-display {
+        font-family: var(--font-display);
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+    }
+    p {
+        text-wrap: pretty;
+    }
+    :focus-visible {
+        outline: 2px solid var(--color-ember-500);
+        outline-offset: 2px;
+    }
+    [x-cloak] {
+        display: none !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+/* ---------- Reusable utilities (usable with @apply and in markup) ---------- */
+@utility container-x {
+    @apply mx-auto w-full max-w-[84rem] px-4 sm:px-6 lg:px-8;
+}
+@utility btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-200 select-none disabled:pointer-events-none disabled:opacity-50;
+    transition-timing-function: var(--ease-out-quart);
+}
+@utility btn-primary {
+    @apply btn bg-ember-500 text-white hover:bg-ember-600 active:bg-ember-700;
+}
+@utility btn-dark {
+    @apply btn bg-ink-900 text-white hover:bg-ink-800;
+}
+@utility btn-ghost {
+    @apply btn bg-transparent text-ink-800 ring-1 ring-ink-300 ring-inset hover:bg-white hover:ring-ink-400;
+}
+@utility btn-sm {
+    @apply px-3.5 py-1.5 text-xs;
+}
+@utility field {
+    @apply block w-full rounded-xl border-0 bg-white px-3.5 py-2.5 text-sm text-ink-900 ring-1 ring-ink-200 transition ring-inset placeholder:text-ink-400 focus:ring-2 focus:ring-ember-500 focus:outline-none;
+}
+@utility label {
+    @apply mb-1.5 block text-[0.8125rem] font-medium text-ink-700;
+}
+@utility chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
+}
+@utility prose-kz {
+    @apply text-[0.975rem] leading-relaxed text-ink-800;
+    & h2 { @apply mt-8 mb-3 text-xl font-semibold text-ink-950; }
+    & h3 { @apply mt-6 mb-2 text-lg font-semibold text-ink-950; }
+    & h4 { @apply mt-5 mb-2 font-semibold text-ink-950; font-family: var(--font-sans); }
+    & p { @apply my-3; }
+    & ul { @apply my-3 list-disc space-y-1 pl-5 marker:text-ember-500; }
+    & ol { @apply my-3 list-decimal space-y-1 pl-5; }
+    & a { @apply font-medium text-ember-700 underline decoration-ember-300 underline-offset-2 hover:decoration-ember-600; }
+    & img { @apply my-4 rounded-xl; }
+    & table { @apply my-4 w-full text-sm; }
+    & td, & th { @apply border-b border-ink-200 px-3 py-2 text-left align-top; }
+    & strong { @apply font-semibold text-ink-950; }
+    & blockquote { @apply my-4 border-l-2 border-ember-400 pl-4 text-ink-700; }
+}
+
+/* Admin */
+@utility adm-card {
+    @apply rounded-2xl bg-white ring-1 ring-ink-200/80;
+}
+@utility adm-th {
+    @apply px-4 py-2.5 text-left text-[0.72rem] font-semibold tracking-wide text-ink-500 uppercase;
+}
+@utility adm-td {
+    @apply px-4 py-3 align-middle text-sm;
+}
+@utility adm-nav {
+    @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-ink-300 transition hover:bg-white/5 hover:text-white;
+    &.is-active { @apply bg-white/10 text-white; }
+}
+@utility scrollbar-none {
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+}
+
+@layer components {
+    trix-editor {
+        @apply prose-kz field min-h-[14rem];
+    }
+    trix-toolbar .trix-button-group {
+        @apply rounded-lg border-ink-200 bg-white;
+    }
+}
+
+@keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+.animate-rise {
+    animation: rise 0.5s var(--ease-out-quart) both;
+}

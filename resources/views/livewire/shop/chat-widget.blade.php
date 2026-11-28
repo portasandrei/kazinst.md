@@ -1,0 +1,93 @@
+<div x-data="{ open: @entangle('open'), pending: '' }" @open-chat.window="open = true" class="fixed bottom-4 right-4 z-[45] sm:bottom-6 sm:right-6">
+    @if ($enabled)
+        {{-- Launcher --}}
+        <button type="button" @click="open = !open" :aria-expanded="open" aria-controls="kz-chat"
+                class="group flex h-14 items-center gap-2 rounded-full bg-ink-950 pl-4 pr-5 text-white shadow-[var(--shadow-pop)] transition hover:bg-ink-900 active:scale-95"
+                x-show="!open" x-transition.opacity>
+            <span class="relative grid size-7 place-items-center rounded-full bg-ember-500"><x-icon name="chat" class="size-4" />
+                <span class="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-moss-600 ring-2 ring-ink-950"></span></span>
+            <span class="text-sm font-semibold">{{ __('shop.chat_title') }}</span>
+        </button>
+
+        {{-- Panel --}}
+        <section id="kz-chat" x-show="open" x-cloak x-transition:enter="transition duration-300 ease-[var(--ease-out-quart)]" x-transition:enter-start="translate-y-4 opacity-0"
+                 class="fixed inset-0 flex flex-col overflow-hidden bg-white sm:static sm:inset-auto sm:h-[36rem] sm:max-h-[calc(100vh-3rem)] sm:w-[24rem] sm:rounded-3xl sm:shadow-[var(--shadow-pop)] sm:ring-1 sm:ring-ink-200"
+                 aria-label="{{ __('shop.chat_title') }}">
+            <header class="flex items-center gap-3 bg-ink-950 px-4 py-3.5 text-white">
+                <span class="grid size-9 place-items-center rounded-full bg-ember-500"><x-icon name="flame" class="size-5" /></span>
+                <div class="flex-1 leading-tight">
+                    <p class="text-sm font-semibold">{{ __('shop.chat_title') }}</p>
+                    <p class="flex items-center gap-1.5 text-xs text-ink-300"><span class="size-1.5 rounded-full bg-moss-600"></span>{{ __('shop.chat_subtitle') }}</p>
+                </div>
+                <button type="button" wire:click="askContact" class="chip bg-white/10 px-3 py-1.5 text-white hover:bg-white/20"><x-icon name="phone" class="size-3.5" /> {{ __('shop.chat_call_me') }}</button>
+                <button type="button" @click="open = false" class="grid size-9 place-items-center rounded-full hover:bg-white/10" aria-label="Close"><x-icon name="x" /></button>
+            </header>
+
+            <div class="flex-1 space-y-3 overflow-y-auto bg-ink-50 p-4" x-ref="log"
+                 x-init="$nextTick(() => $el.scrollTop = $el.scrollHeight)" x-effect="open; pending; $nextTick(() => $el.scrollTop = $el.scrollHeight)"
+                 @chat-scrolled.window="$el.scrollTop = $el.scrollHeight" aria-live="polite">
+                <div class="max-w-[85%] rounded-2xl rounded-tl-md bg-white px-3.5 py-2.5 text-sm text-ink-800 ring-1 ring-ink-200/70">{{ $greeting }}</div>
+                @if ($messages->isEmpty())
+                    <div class="flex flex-wrap gap-1.5">
+                        @foreach (__('shop.chat_suggestions') as $s)
+                            <button type="button" class="chip bg-white px-3 py-1.5 text-ink-700 ring-1 ring-ink-200 hover:ring-ember-400" @click="$wire.input = @js($s); pending = @js($s); $wire.send().then(() => pending = '')">{{ $s }}</button>
+                        @endforeach
+                    </div>
+                @endif
+                @foreach ($messages as $m)
+                    <div wire:key="m-{{ $m->id }}" @class(['flex', 'justify-end' => $m->role === 'user'])>
+                        <div @class(['max-w-[85%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-sm',
+                            'rounded-tr-md bg-ink-900 text-white' => $m->role === 'user',
+                            'rounded-tl-md bg-white text-ink-800 ring-1 ring-ink-200/70' => $m->role !== 'user'])>{{ $m->content }}</div>
+                    </div>
+                    @if ($m->products)
+                        <div class="space-y-1.5">
+                            @foreach (collect($m->products)->map(fn ($id) => $products[$id] ?? null)->filter()->take(4) as $p)
+                                <a href="{{ $p->url() }}" class="flex items-center gap-3 rounded-xl bg-white p-2 ring-1 ring-ink-200/70 transition hover:ring-ember-400">
+                                    <img src="{{ $p->imageUrl(160) }}" alt="" width="44" height="44" class="size-11 shrink-0 rounded-lg object-contain mix-blend-multiply" loading="lazy">
+                                    <span class="min-w-0 flex-1 text-xs"><span class="line-clamp-2 font-medium text-ink-900">{{ $p->name }}</span></span>
+                                    <span class="shrink-0 text-xs font-semibold tabular-nums text-ember-700">{{ format_price($p->price) }}</span>
+                                </a>
+                            @endforeach
+                        </div>
+                    @endif
+                @endforeach
+
+                <template x-if="pending">
+                    <div>
+                        <div class="flex justify-end"><div class="max-w-[85%] rounded-2xl rounded-tr-md bg-ink-900 px-3.5 py-2.5 text-sm text-white" x-text="pending"></div></div>
+                        <div class="mt-3 flex w-16 items-center justify-center gap-1 rounded-2xl rounded-tl-md bg-white py-3 ring-1 ring-ink-200/70">
+                            <span class="size-1.5 animate-bounce rounded-full bg-ink-400"></span><span class="size-1.5 animate-bounce rounded-full bg-ink-400 [animation-delay:120ms]"></span><span class="size-1.5 animate-bounce rounded-full bg-ink-400 [animation-delay:240ms]"></span>
+                        </div>
+                    </div>
+                </template>
+
+                @if ($form)
+                    <form wire:submit="submitLead" class="rounded-2xl bg-white p-4 ring-2 ring-ember-300">
+                        <p class="text-sm font-semibold text-ink-950">{{ __('shop.lead_title') }}</p>
+                        <p class="mt-0.5 text-xs text-ink-500">{{ __('shop.lead_types.'.($form['type'] ?? 'consultation')) }}</p>
+                        <div class="mt-3 space-y-2">
+                            <input wire:model="leadName" class="field py-2" placeholder="{{ __('shop.name') }}" autocomplete="name" aria-label="{{ __('shop.name') }}">
+                            @error('leadName')<p class="text-xs text-rust-600">{{ $message }}</p>@enderror
+                            <input wire:model="leadPhone" type="tel" class="field py-2" placeholder="{{ __('shop.phone') }} +373 …" autocomplete="tel" aria-label="{{ __('shop.phone') }}">
+                            @error('leadPhone')<p class="text-xs text-rust-600">{{ $message }}</p>@enderror
+                            <textarea wire:model="leadMessage" rows="2" class="field py-2" placeholder="{{ __('shop.lead_message') }}" aria-label="{{ __('shop.lead_message') }}"></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary mt-3 w-full" wire:loading.attr="disabled" wire:target="submitLead">{{ __('shop.lead_send') }}</button>
+                    </form>
+                @endif
+            </div>
+
+            <form class="flex items-end gap-2 border-t border-ink-100 bg-white p-3"
+                  @submit.prevent="if (!$wire.input.trim()) return; pending = $wire.input; $wire.send().then(() => { pending = ''; $dispatch('chat-scrolled') })">
+                <textarea wire:model="input" rows="1" maxlength="1000" placeholder="{{ __('shop.chat_placeholder') }}" aria-label="{{ __('shop.chat_placeholder') }}"
+                          @keydown.enter.prevent="if (!$event.shiftKey) $el.form.requestSubmit()"
+                          class="field max-h-28 min-h-11 flex-1 resize-none py-2.5"></textarea>
+                <button type="submit" class="grid size-11 shrink-0 place-items-center rounded-full bg-ember-500 text-white transition hover:bg-ember-600 disabled:opacity-50" :disabled="pending" aria-label="Send">
+                    <x-icon name="send" class="size-[1.1rem]" />
+                </button>
+            </form>
+            @error('input')<p class="bg-white px-4 pb-2 text-xs text-rust-600">{{ $message }}</p>@enderror
+        </section>
+    @endif
+</div>
