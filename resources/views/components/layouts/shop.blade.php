@@ -66,7 +66,7 @@
     <div class="container-x flex h-9 items-center justify-between gap-6">
         <div class="flex items-center gap-5">
             <span class="flex items-center gap-1.5"><x-icon name="pin" class="size-3.5 text-white" />{{ setting_localized('address') }}</span>
-            <span class="hidden items-center gap-1.5 xl:flex"><x-icon name="clock" class="size-3.5 text-white" />{{ setting_localized('working_hours') }}</span>
+            <span class="hidden items-center gap-1.5 text-[0.6875rem] leading-tight xl:flex"><x-icon name="clock" class="size-3.5 shrink-0 text-white" /><span>{{ working_hours_html() }}</span></span>
         </div>
         <div class="flex items-center gap-5">
             @if ($free = setting('free_delivery_from'))
@@ -276,7 +276,7 @@
                 @endforeach
                 <li><a href="mailto:{{ setting('email') }}" class="flex items-start gap-2 py-1.5 hover:text-white sm:py-0"><x-icon name="mail" class="mt-0.5 size-4 shrink-0 text-ember-400" />{{ setting('email') }}</a></li>
                 <li class="flex items-start gap-2 py-1.5 sm:py-0"><x-icon name="pin" class="mt-0.5 size-4 shrink-0 text-ember-400" />{{ setting_localized('address') }}</li>
-                <li class="flex items-start gap-2 py-1.5 sm:py-0"><x-icon name="clock" class="mt-0.5 size-4 shrink-0 text-ember-400" />{{ setting_localized('working_hours') }}</li>
+                <li class="flex items-start gap-2 py-1.5 sm:py-0"><x-icon name="clock" class="mt-0.5 size-4 shrink-0 text-ember-400" /><span>{{ working_hours_html() }}</span></li>
             </ul>
         </div>
     </div>

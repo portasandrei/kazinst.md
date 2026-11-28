@@ -1,7 +1,7 @@
 @php
     $phones = array_values(array_unique(array_filter([setting('phone_main'), setting('phone_mobile'), setting('phone_service')])));
     $address = setting_localized('address');
-    $hours = setting_localized('working_hours');
+    $hours = working_hours_lines();
     // label => [url, icon, brand colour]
     $socials = array_filter([
         'Facebook' => [setting('facebook_url'), 'facebook', '#1877f2'],
@@ -45,7 +45,7 @@
                             <x-icon name="clock" class="mt-0.5 size-5 shrink-0 text-ember-600" />
                             <div>
                                 <h2 class="text-sm font-semibold text-ink-950">{{ __('shop.contact_hours') }}</h2>
-                                <p class="mt-0.5 text-sm text-ink-600">{{ $hours }}</p>
+                                <p class="mt-0.5 text-sm text-ink-600">{{ working_hours_html() }}</p>
                             </div>
                         </div>
                     @endif

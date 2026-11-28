@@ -131,3 +131,24 @@ if (! function_exists('rich_html')) {
             fn (array $m) => $m[1].'='.$m[2].site_path($m[3]).$m[2], $html);
     }
 }
+
+if (! function_exists('working_hours_lines')) {
+    /**
+     * Opening hours in the current locale, one entry per line
+     * ("Luni–Vineri 08:00–18:00, Sâmbătă 08:00–14:00" → two lines). Commas, semicolons or line breaks separate entries.
+     *
+     * @return list<string>
+     */
+    function working_hours_lines(): array
+    {
+        return array_values(array_filter(array_map('trim', preg_split('/[,;\n]+/u', (string) setting_localized('working_hours')))));
+    }
+}
+
+if (! function_exists('working_hours_html')) {
+    /** Opening hours as escaped HTML with a line break between entries. */
+    function working_hours_html(): \Illuminate\Support\HtmlString
+    {
+        return new \Illuminate\Support\HtmlString(implode('<br>', array_map('e', working_hours_lines())));
+    }
+}

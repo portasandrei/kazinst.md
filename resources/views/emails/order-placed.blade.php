@@ -56,7 +56,7 @@
                             <a href="{{ tel_href($ph) }}" style="color:#990000;font-weight:bold;text-decoration:none">{{ $ph }}</a>@if (! $loop->last) · @endif
                         @endforeach
                     </p>
-                    <p style="margin-top:16px;font-size:12px;color:#999999">{{ setting_localized('address') }} · {{ setting_localized('working_hours') }}</p>
+                    <p style="margin-top:16px;font-size:12px;color:#999999">{{ setting_localized('address') }}<br>{{ working_hours_html() }}</p>
                 @endif
             </td></tr>
         </table>
