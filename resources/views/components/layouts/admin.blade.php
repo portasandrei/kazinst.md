@@ -10,6 +10,7 @@
         ['Comenzi', 'admin.orders', 'receipt', 'orders'],
         ['Clienți', null, null, null],
         ['Lead-uri', 'admin.leads', 'inbox', 'leads'],
+        ['Mesaje contact', 'admin.messages', 'mail', 'messages'],
         ['Conversații chat', 'admin.chats', 'chat', 'chats'],
         ['Conținut', null, null, null],
         ['Pagini', 'admin.pages', 'file', 'pages'],
@@ -22,7 +23,8 @@
     ];
     $newLeads = $user->hasAbility('leads') ? \App\Models\Lead::where('status', 'new')->count() : 0;
     $newOrders = $user->hasAbility('orders') ? \App\Models\Order::where('status', 'new')->count() : 0;
-    $badges = ['admin.leads' => $newLeads, 'admin.orders' => $newOrders];
+    $newMessages = $user->hasAbility('messages') ? \App\Models\ContactMessage::where('status', 'new')->count() : 0;
+    $badges = ['admin.leads' => $newLeads, 'admin.orders' => $newOrders, 'admin.messages' => $newMessages];
     // Hide group headings that have no visible item.
     $visible = [];
     foreach ($nav as $i => $item) {

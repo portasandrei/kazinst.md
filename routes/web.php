@@ -35,6 +35,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'ability:dashboard']
 
     Route::get('comenzi', Admin\Orders::class)->name('orders')->middleware('ability:orders');
     Route::get('lead-uri', Admin\Leads::class)->name('leads')->middleware('ability:leads');
+    Route::get('mesaje', Admin\ContactMessages::class)->name('messages')->middleware('ability:messages');
     Route::get('conversatii', Admin\Chats::class)->name('chats')->middleware('ability:chats');
 
     Route::middleware('ability:admin')->group(function () {

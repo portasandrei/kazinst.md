@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Models\Setting;
+use App\Rules\EmailList;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Title;
 
@@ -19,6 +20,8 @@ class Settings extends AdminComponent
         'phone_mobile' => ['Telefon mobil', 'nullable|string|max:30', 'text'],
         'phone_service' => ['Telefon service', 'nullable|string|max:30', 'text'],
         'email' => ['Email', 'nullable|email|max:120', 'text'],
+        'contact_email' => ['Formular contact: trimite mesajele la (mai multe adrese separate prin virgulă; gol = Email)', ['nullable', 'string', 'max:500', 'EMAIL_LIST'], 'text'],
+        'contact_subject' => ['Formular contact: subiectul emailului ({name}, {subject}, {site})', 'nullable|string|max:150', 'text'],
         'address' => ['Adresă', 'nullable|string|max:200', 'text'],
         'address_ru' => ['Adresă (RU)', 'nullable|string|max:200', 'text'],
         'working_hours_ru' => ['Program (RU)', 'nullable|string|max:200', 'text'],
@@ -46,7 +49,8 @@ class Settings extends AdminComponent
 
     public function save(): void
     {
-        $rules = collect(self::FIELDS)->mapWithKeys(fn ($f, $k) => ["values.{$k}" => $f[1]])->all();
+        $rules = collect(self::FIELDS)->mapWithKeys(fn ($f, $k) => ["values.{$k}" => is_array($f[1])
+            ? array_map(fn ($r) => $r === 'EMAIL_LIST' ? new EmailList : $r, $f[1]) : $f[1]])->all();
         $this->validate($rules);
         foreach (array_keys(self::FIELDS) as $k) {
             Setting::put($k, strip_tags(trim((string) $this->values[$k])));

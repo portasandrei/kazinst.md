@@ -118,6 +118,9 @@ class ShopController extends Controller
         if ($page->is_home) {
             return redirect(localized_url(''), 301);
         }
+        if ($slug === 'contacte') {
+            return view('shop.contact', ['page' => $page]);
+        }
 
         return view('shop.page', [
             'page' => $page,

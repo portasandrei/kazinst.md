@@ -15,11 +15,14 @@
                  aria-label="{{ __('shop.chat_title') }}">
             <header class="flex items-center gap-3 bg-ink-950 px-4 py-3.5 text-white">
                 <span class="grid size-9 place-items-center rounded-full bg-ember-500"><x-icon name="flame" class="size-5" /></span>
-                <div class="flex-1 leading-tight">
-                    <p class="text-sm font-semibold">{{ __('shop.chat_title') }}</p>
-                    <p class="flex items-center gap-1.5 text-xs text-ink-300"><span class="size-1.5 rounded-full bg-moss-600"></span>{{ __('shop.chat_subtitle') }}</p>
+                <div class="min-w-0 flex-1 leading-tight">
+                    <p class="truncate text-sm font-semibold">{{ __('shop.chat_title') }}</p>
+                    <p class="flex items-center gap-1.5 truncate text-xs text-ink-300"><span class="size-1.5 shrink-0 rounded-full bg-moss-600"></span>{{ __('shop.chat_subtitle') }}</p>
                 </div>
-                <button type="button" wire:click="askContact" class="chip bg-white/10 px-3 py-1.5 text-white hover:bg-white/20"><x-icon name="phone" class="size-3.5" /> {{ __('shop.chat_call_me') }}</button>
+                @if ($messages->isNotEmpty() || $form)
+                    <button type="button" wire:click="restart" wire:confirm="{{ __('shop.chat_restart') }}?" class="grid size-9 place-items-center rounded-full hover:bg-white/10" title="{{ __('shop.chat_restart') }}" aria-label="{{ __('shop.chat_restart') }}"><x-icon name="refresh" class="size-[1.1rem]" /></button>
+                @endif
+                <button type="button" wire:click="askContact" class="chip bg-white/10 px-2.5 py-1.5 text-white hover:bg-white/20 sm:px-3" aria-label="{{ __('shop.chat_call_me') }}"><x-icon name="phone" class="size-3.5" /> <span class="hidden sm:inline">{{ __('shop.chat_call_me') }}</span></button>
                 <button type="button" @click="open = false" class="grid size-9 place-items-center rounded-full hover:bg-white/10" aria-label="Close"><x-icon name="x" /></button>
             </header>
 

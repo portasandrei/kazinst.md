@@ -116,6 +116,8 @@
     {{-- Secondary nav --}}
     <nav class="hidden border-t border-ink-100 lg:block" aria-label="Main">
         <div class="container-x flex h-11 items-center gap-1 whitespace-nowrap text-[0.875rem] font-medium text-ink-700">
+            <a href="{{ localized_url('') }}" aria-label="{{ __('shop.home') }}" title="{{ __('shop.home') }}" @if (request()->routeIs('home', 'ru.home')) aria-current="page" @endif
+               @class(['-ml-2 grid size-8 place-items-center rounded-full transition hover:bg-ink-100 hover:text-ember-700', 'bg-ink-100 text-ember-700' => request()->routeIs('home', 'ru.home')])><x-icon name="home" class="size-[1.1rem]" /></a>
             @foreach ($menu as $item)
                 @if ($item->children->isEmpty())
                     <a href="{{ $item->href() }}" @if ($item->isActive()) aria-current="page" @endif
@@ -210,6 +212,7 @@
                 @endforeach
                 <a href="{{ localized_url('categorii') }}" class="mt-1 flex items-center gap-1.5 rounded-lg px-3 py-2.5 text-sm font-semibold text-ember-600">{{ __('shop.all_categories') }} <x-icon name="arrow-right" class="size-4" /></a>
                 <p class="px-3 pb-1 pt-5 text-xs font-semibold uppercase tracking-wide text-ink-500">Kazinst</p>
+                <a href="{{ localized_url('') }}" class="flex items-center gap-2 rounded-lg px-3 py-2.5 font-medium"><x-icon name="home" class="size-4 text-ink-500" /> {{ __('shop.home') }}</a>
                 @foreach ($menu as $item)
                     <a href="{{ $item->href() }}" class="block rounded-lg px-3 py-2.5 font-medium">{{ $item->label }}</a>
                     @foreach ($item->children as $child)

@@ -116,6 +116,17 @@ class ChatWidget extends Component
         $this->reset('leadName', 'leadPhone', 'leadMessage');
     }
 
+    /** Starts over: the next message opens a new conversation. The old one stays in Admin → Conversații chat. */
+    public function restart(): void
+    {
+        session()->forget('chat_session_id');
+        $this->sessionId = null;
+        $this->form = null;
+        $this->leadSent = false;
+        $this->reset('input', 'leadName', 'leadPhone', 'leadMessage');
+        $this->resetErrorBag();
+    }
+
     public function render()
     {
         $messages = $this->sessionId ? ChatMessage::where('chat_session_id', $this->sessionId)->orderBy('id')->get() : collect();
