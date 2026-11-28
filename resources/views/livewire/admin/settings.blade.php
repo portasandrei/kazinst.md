@@ -18,6 +18,27 @@
                         @elseif ($type === 'textarea')
                             <label class="label" for="s-{{ $key }}">{{ __($label) }}</label>
                             <textarea id="s-{{ $key }}" wire:model="values.{{ $key }}" rows="3" class="field"></textarea>
+                        @elseif ($type === 'lines')
+                            {{-- Editable list (one text per row), stored one per line. --}}
+                            <div x-data="textList(@js($key), {{ \App\Livewire\Admin\Settings::MAX_SUGGESTIONS }})" wire:ignore.self>
+                                <label class="label" for="s-{{ $key }}">{{ __($label) }}</label>
+                                <ol class="space-y-1.5">
+                                    <template x-for="(item, i) in list" :key="i">
+                                        <li class="flex items-center gap-1.5">
+                                            <span class="w-5 shrink-0 text-right text-xs tabular-nums text-ink-400" x-text="i + 1"></span>
+                                            <input type="text" class="field py-2" maxlength="120" x-model="list[i]" @change="sync()" @blur="sync()" :aria-label="@js(__('Question')) + ' ' + (i + 1)">
+                                            <button type="button" @click="move(i, -1)" :disabled="i === 0" class="grid size-9 shrink-0 place-items-center rounded-md text-ink-400 hover:bg-ink-100 hover:text-ink-900 disabled:opacity-30" aria-label="{{ __('Move up') }}"><x-icon name="chevron-down" class="size-4 rotate-180" /></button>
+                                            <button type="button" @click="move(i, 1)" :disabled="i === list.length - 1" class="grid size-9 shrink-0 place-items-center rounded-md text-ink-400 hover:bg-ink-100 hover:text-ink-900 disabled:opacity-30" aria-label="{{ __('Move down') }}"><x-icon name="chevron-down" class="size-4" /></button>
+                                            <button type="button" @click="remove(i)" class="grid size-9 shrink-0 place-items-center rounded-md text-ink-400 hover:bg-rust-50 hover:text-rust-600" aria-label="{{ __('Remove') }}"><x-icon name="trash" class="size-4" /></button>
+                                        </li>
+                                    </template>
+                                </ol>
+                                <div class="mt-2 flex gap-2" x-show="list.length < max">
+                                    <input id="s-{{ $key }}" type="text" maxlength="120" x-model="draft" @keydown.enter.prevent="add()" class="field" placeholder="{{ __('New question…') }}" autocomplete="off">
+                                    <button type="button" @click="add()" class="btn-ghost h-11 shrink-0"><x-icon name="plus" class="size-4" /> {{ __('Add') }}</button>
+                                </div>
+                                <p class="mt-1 text-xs text-ink-500">{{ __('Shown as quick buttons when the chat opens. Empty list = the built-in questions.') }}</p>
+                            </div>
                         @elseif ($type === 'emails')
                             {{-- Recipient list: one address per row; stored comma-separated. --}}
                             <div x-data="emailList(@js($key), {{ \App\Livewire\Admin\Settings::MAX_RECIPIENTS }})" wire:ignore.self>
@@ -54,6 +75,28 @@
 
 @script
 <script>
+    // Editable list of short texts bound to a setting stored one per line.
+    Alpine.data('textList', (key, max) => ({
+        key, max, draft: '',
+        list: [],
+        init() { this.list = String($wire.values[key] || '').split(/\r?\n/).map((t) => t.trim()).filter(Boolean); },
+        sync() { $wire.set('values.' + this.key, this.list.map((t) => t.trim()).filter(Boolean).join('\n'), false); },
+        add() {
+            const text = this.draft.trim();
+            if (!text || this.list.length >= this.max) return;
+            this.list.push(text);
+            this.draft = '';
+            this.sync();
+        },
+        move(i, dir) {
+            const j = i + dir;
+            if (j < 0 || j >= this.list.length) return;
+            [this.list[i], this.list[j]] = [this.list[j], this.list[i]];
+            this.sync();
+        },
+        remove(i) { this.list.splice(i, 1); this.sync(); },
+    }));
+
     // Editable list of email addresses bound to a comma-separated setting.
     Alpine.data('emailList', (key, max) => ({
         key, max, draft: '', error: '',

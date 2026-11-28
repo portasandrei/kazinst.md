@@ -34,7 +34,7 @@
                 <div class="max-w-[85%] rounded-2xl rounded-tl-md bg-white px-3.5 py-2.5 text-sm text-ink-800 ring-1 ring-ink-200/70">{{ $greeting }}</div>
                 @if ($messages->isEmpty())
                     <div class="flex flex-wrap gap-1.5">
-                        @foreach (__('shop.chat_suggestions') as $s)
+                        @foreach (chat_suggestions() as $s)
                             <button type="button" class="chip bg-white px-3 py-1.5 text-ink-700 ring-1 ring-ink-200 hover:ring-ember-400" @click="$wire.input = @js($s); pending = @js($s); $wire.send().then(() => pending = '')">{{ $s }}</button>
                         @endforeach
                     </div>

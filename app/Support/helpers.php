@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Setting;
+use App\Rules\TextLines;
 use Illuminate\Support\HtmlString;
 
 if (! function_exists('localized_url')) {
@@ -176,5 +177,20 @@ if (! function_exists('page_tokens')) {
             '{site}' => $site,
             '{domain}' => parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'kazinst.md',
         ]));
+    }
+}
+
+if (! function_exists('chat_suggestions')) {
+    /**
+     * Suggested questions shown when the chat opens, in the current language:
+     * the list from Admin → Settings, or the built-in defaults when none is saved.
+     *
+     * @return list<string>
+     */
+    function chat_suggestions(): array
+    {
+        $saved = TextLines::parse(setting('chat_suggestions_'.app()->getLocale()));
+
+        return $saved ?: (array) __('shop.chat_suggestions');
     }
 }

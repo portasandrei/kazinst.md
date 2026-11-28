@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Models\Setting;
 use App\Rules\EmailList;
+use App\Rules\TextLines;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Title;
 
@@ -37,12 +38,17 @@ class Settings extends AdminComponent
         'chat_enabled' => ['Chat enabled on the site', 'in:0,1', 'toggle'],
         'chat_model' => ['OpenAI model (empty = from .env)', 'nullable|string|max:60|regex:/^[a-z0-9.\-]+$/', 'text'],
         'chat_greeting_ro' => ['Welcome message (RO)', 'nullable|string|max:300', 'textarea'],
+        'chat_suggestions_ro' => ['Suggested questions (RO)', ['nullable', 'string', 'max:2000', 'TEXT_LINES'], 'lines'],
+        'chat_suggestions_ru' => ['Suggested questions (RU)', ['nullable', 'string', 'max:2000', 'TEXT_LINES'], 'lines'],
         'chat_greeting_ru' => ['Welcome message (RU)', 'nullable|string|max:300', 'textarea'],
         'chat_instructions' => ['Additional instructions for the assistant', 'nullable|string|max:3000', 'textarea'],
     ];
 
     /** Maximum addresses per recipient list (contact form, orders). */
     public const MAX_RECIPIENTS = 10;
+
+    /** Maximum suggested questions per language in the chat. */
+    public const MAX_SUGGESTIONS = 8;
 
     public array $values = [];
 
@@ -52,15 +58,26 @@ class Settings extends AdminComponent
         foreach (array_keys(self::FIELDS) as $k) {
             $this->values[$k] = (string) ($stored[$k] ?? '');
         }
+        // Start from the built-in suggested questions, so they can be edited instead of retyped.
+        foreach (['ro', 'ru'] as $locale) {
+            if ($this->values['chat_suggestions_'.$locale] === '') {
+                $this->values['chat_suggestions_'.$locale] = implode('
+', (array) trans('shop.chat_suggestions', [], $locale));
+            }
+        }
     }
 
     public function save(): void
     {
         $rules = collect(self::FIELDS)->mapWithKeys(fn ($f, $k) => ["values.{$k}" => is_array($f[1])
-            ? array_map(fn ($r) => $r === 'EMAIL_LIST' ? new EmailList(self::MAX_RECIPIENTS) : $r, $f[1]) : $f[1]])->all();
+            ? array_map(fn ($r) => match ($r) {
+                'EMAIL_LIST' => new EmailList(self::MAX_RECIPIENTS), 'TEXT_LINES' => new TextLines(self::MAX_SUGGESTIONS), default => $r
+            }, $f[1]) : $f[1]])->all();
         $this->validate($rules);
         foreach (array_keys(self::FIELDS) as $k) {
-            Setting::put($k, strip_tags(trim((string) $this->values[$k])));
+            $value = strip_tags(trim((string) $this->values[$k]));
+            Setting::put($k, self::FIELDS[$k][2] === 'lines' ? implode('
+', TextLines::parse($value)) : $value);
         }
         Cache::flush(); // contact data is rendered into cached pages and the sitemap
         $this->toast(__('Settings saved.'));
