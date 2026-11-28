@@ -88,7 +88,7 @@
                 <textarea wire:model="input" rows="1" maxlength="1000" placeholder="{{ __('shop.chat_placeholder') }}" aria-label="{{ __('shop.chat_placeholder') }}"
                           @keydown.enter.prevent="if (!$event.shiftKey) $el.form.requestSubmit()"
                           class="field max-h-28 min-h-11 flex-1 resize-none py-2.5"></textarea>
-                <button type="submit" class="grid size-11 shrink-0 place-items-center rounded-full bg-ember-500 text-white transition hover:bg-ember-600 disabled:opacity-50" :disabled="pending" aria-label="Send">
+                <button type="submit" class="grid size-11 shrink-0 place-items-center rounded-full bg-ember-500 text-white transition hover:bg-ember-600 disabled:opacity-50" :disabled="!!pending" aria-label="Send">
                     <x-icon name="send" class="size-[1.1rem]" />
                 </button>
             </form>
