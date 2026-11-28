@@ -1,4 +1,4 @@
-<div x-data="{ open: @entangle('open'), pending: '', typing: false }" @open-chat.window="open = true"
+<div x-data="{ open: @entangle('open'), pending: '', typing: false, confirmRestart: false }" @open-chat.window="open = true"
      {{-- On phones the launcher hides while the visitor types in a page form, so it never covers a field. --}}
      @focusin.window="typing = window.innerWidth < 640 && ! $el.contains($event.target) && $event.target.matches('input:not([type=checkbox]):not([type=radio]), textarea, select')" @focusout.window="typing = false" class="fixed bottom-4 right-4 z-[45] sm:bottom-6 sm:right-6">
     @if ($enabled)
@@ -13,7 +13,7 @@
 
         {{-- Panel --}}
         <section id="kz-chat" x-show="open" x-cloak x-transition:enter="transition duration-300 ease-[var(--ease-out-quart)]" x-transition:enter-start="translate-y-4 opacity-0"
-                 class="fixed inset-0 flex flex-col overflow-hidden bg-white sm:static sm:inset-auto sm:h-[36rem] sm:max-h-[calc(100vh-3rem)] sm:w-[24rem] sm:rounded-3xl sm:shadow-[var(--shadow-pop)] sm:ring-1 sm:ring-ink-200"
+                 class="fixed inset-0 flex flex-col overflow-hidden bg-white sm:relative sm:inset-auto sm:h-[36rem] sm:max-h-[calc(100vh-3rem)] sm:w-[24rem] sm:rounded-3xl sm:shadow-[var(--shadow-pop)] sm:ring-1 sm:ring-ink-200"
                  aria-label="{{ __('shop.chat_title') }}">
             <header class="flex items-center gap-3 bg-ink-950 px-4 py-3.5 text-white">
                 <span class="grid size-9 place-items-center rounded-full bg-ember-500"><x-icon name="flame" class="size-5" /></span>
@@ -22,7 +22,7 @@
                     <p class="flex items-center gap-1.5 truncate text-xs text-ink-300"><span class="size-1.5 shrink-0 rounded-full bg-moss-600"></span>{{ __('shop.chat_subtitle') }}</p>
                 </div>
                 @if ($messages->isNotEmpty() || $form)
-                    <button type="button" wire:click="restart" wire:confirm="{{ __('shop.chat_restart') }}?" class="grid size-9 place-items-center rounded-full hover:bg-white/10" title="{{ __('shop.chat_restart') }}" aria-label="{{ __('shop.chat_restart') }}"><x-icon name="refresh" class="size-[1.1rem]" /></button>
+                    <button type="button" @click="confirmRestart = true" aria-haspopup="dialog" class="grid size-9 place-items-center rounded-full hover:bg-white/10" title="{{ __('shop.chat_restart') }}" aria-label="{{ __('shop.chat_restart') }}"><x-icon name="refresh" class="size-[1.1rem]" /></button>
                 @endif
                 <button type="button" wire:click="askContact" class="chip bg-white/10 px-2.5 py-1.5 text-white hover:bg-white/20 sm:px-3" aria-label="{{ __('shop.chat_call_me') }}"><x-icon name="phone" class="size-3.5" /> <span class="hidden sm:inline">{{ __('shop.chat_call_me') }}</span></button>
                 <button type="button" @click="open = false" class="grid size-9 place-items-center rounded-full hover:bg-white/10" aria-label="Close"><x-icon name="x" /></button>
@@ -93,6 +93,23 @@
                 </button>
             </form>
             @error('input')<p class="bg-white px-4 pb-2 text-xs text-rust-600">{{ $message }}</p>@enderror
+
+            {{-- "Start over" confirmation, inside the chat panel (no browser alert). --}}
+            <div x-show="confirmRestart" x-cloak class="absolute inset-0 z-10 flex items-end justify-center bg-ink-950/50 p-4 sm:items-center sm:rounded-3xl"
+                 x-transition.opacity @click.self="confirmRestart = false" @keydown.escape.stop="confirmRestart = false">
+                <div role="alertdialog" aria-modal="true" aria-labelledby="kz-restart-title" aria-describedby="kz-restart-text"
+                     class="w-full max-w-xs rounded-2xl bg-white p-5 text-center shadow-[var(--shadow-pop)]"
+                     x-show="confirmRestart" x-transition:enter="transition duration-200" x-transition:enter-start="translate-y-3 opacity-0"
+                     x-effect="confirmRestart && $nextTick(() => $refs.restartYes.focus())">
+                    <span class="mx-auto grid size-11 place-items-center rounded-full bg-ember-50 text-ember-600"><x-icon name="refresh" class="size-5" /></span>
+                    <h2 id="kz-restart-title" class="mt-3 font-semibold text-ink-950">{{ __('shop.chat_restart') }}?</h2>
+                    <p id="kz-restart-text" class="mt-1 text-sm text-ink-600">{{ __('shop.chat_restart_text') }}</p>
+                    <div class="mt-5 grid grid-cols-2 gap-2">
+                        <button type="button" class="btn-ghost h-11" @click="confirmRestart = false">{{ __('shop.cancel') }}</button>
+                        <button type="button" x-ref="restartYes" class="btn-primary h-11" wire:click="restart" @click="confirmRestart = false">{{ __('shop.chat_restart_yes') }}</button>
+                    </div>
+                </div>
+            </div>
         </section>
     @endif
 </div>
