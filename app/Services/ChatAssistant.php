@@ -2,26 +2,28 @@
 
 namespace App\Services;
 
+use App\Contracts\ChatCompletionClient;
 use App\Models\Category;
 use App\Models\ChatSession;
 use App\Models\Product;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 
 /**
  * Shop assistant backed by the OpenAI Chat Completions API with function calling.
  * The model can search the catalogue, read a product and ask the widget to show the contact form.
- * Without an API key it degrades to a keyword product search so the widget still works.
+ * The transport is injected: the real OpenAI client, or the offline simulator when no key is set
+ * (see AppServiceProvider). If the API is down it degrades to a keyword product search.
  */
 class ChatAssistant
 {
+    public function __construct(private readonly ?ChatCompletionClient $client) {}
+
     /** @return array{text: string, products: array, form: ?array} */
     public function reply(ChatSession $session, string $userText): array
     {
         $products = [];
         $form = null;
 
-        if (! config('shop.openai.key')) {
+        if (! $this->client) {
             return $this->fallback($userText);
         }
 
@@ -32,7 +34,7 @@ class ChatAssistant
         $messages[] = ['role' => 'user', 'content' => $userText];
 
         for ($round = 0; $round < 4; $round++) {
-            $res = $this->call($messages);
+            $res = $this->client->complete($messages, $this->tools());
             if (! $res) {
                 return $this->fallback($userText, true);
             }
@@ -54,31 +56,6 @@ class ChatAssistant
         }
 
         return ['text' => __('shop.chat_fallback_error'), 'products' => $products, 'form' => $form];
-    }
-
-    private function call(array $messages): ?array
-    {
-        try {
-            $res = Http::withToken(config('shop.openai.key'))->timeout(40)
-                ->post(rtrim(config('shop.openai.base_url'), '/').'/chat/completions', [
-                    'model' => setting('chat_model', config('shop.openai.model')),
-                    'messages' => $messages,
-                    'tools' => $this->tools(),
-                    'temperature' => 0.3,
-                    'max_tokens' => 600,
-                ]);
-            if ($res->failed()) {
-                Log::warning('OpenAI chat failed', ['status' => $res->status(), 'body' => mb_substr($res->body(), 0, 500)]);
-
-                return null;
-            }
-
-            return $res->json();
-        } catch (\Throwable $e) {
-            Log::warning('OpenAI chat exception: '.$e->getMessage());
-
-            return null;
-        }
     }
 
     private function systemPrompt(string $locale): string

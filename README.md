@@ -69,8 +69,10 @@ first request into `public/thumbs`.
 
 **AI chat and leads:** set `OPENAI_API_KEY` (and optionally `OPENAI_MODEL`) in `.env`.
 The assistant only recommends real products (`search_products` / `get_product` tools) and opens the
-callback form in the chat (`show_contact_form`) for service/repair/quote requests. Without a key it
-falls back to keyword search plus the form. Every lead (form, product page, chat) goes through
+callback form in the chat (`show_contact_form`) for service/repair/quote requests. Without a key, `CHAT_DRIVER=auto` uses
+`App\Services\Chat\SimulatedChatClient`: an offline stand-in that speaks the same tool-calling protocol
+(sizing advice, product search, lead form), so the whole pipeline runs as in production. If the real API
+is down, the assistant falls back to keyword search plus the form. Drivers: `auto`, `openai`, `simulate`, `keyword`. Every lead (form, product page, chat) goes through
 `App\Services\LeadService` (validation, phone normalisation, rate limit).
 
 ## Security
