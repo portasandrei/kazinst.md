@@ -15,7 +15,7 @@ class PageForm extends Form
     use HandlesTranslations;
 
     /** Slugs reserved by storefront routes. */
-    private const RESERVED = ['admin', 'categorie', 'produs', 'cautare', 'cos', 'categorii', 'ru', 'ro', 'thumbs', 'storage', 'livewire', 'sitemap', 'up'];
+    private const RESERVED = ['admin', 'categorie', 'produs', 'cautare', 'cos', 'categorii', 'blog', 'ru', 'ro', 'thumbs', 'storage', 'livewire', 'sitemap', 'up'];
 
     public ?Page $page = null;
 
@@ -35,6 +35,11 @@ class PageForm extends Form
 
     public string $status = 'published';
 
+    public string $type = Page::TYPE_PAGE;
+
+    /** Publication date of an article (Y-m-d). */
+    public ?string $published_at = null;
+
     public ?string $image = null;
 
     public function setPage(?Page $page): void
@@ -45,6 +50,8 @@ class PageForm extends Form
         }
         $this->slug = (string) $page?->slug;
         $this->status = $page?->status ?? 'published';
+        $this->type = $page?->type ?? Page::TYPE_PAGE;
+        $this->published_at = $page?->published_at?->format('Y-m-d');
         $this->seo_noindex = (bool) $page?->seo_noindex;
         $this->image = $page?->image;
     }
@@ -59,6 +66,8 @@ class PageForm extends Form
             'slug' => ['required', 'string', 'max:120', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::notIn(self::RESERVED),
                 Rule::unique('pages', 'slug')->ignore($this->page?->id)],
             'status' => ['required', Rule::in(['published', 'draft'])],
+            'type' => ['required', Rule::in(array_keys(Page::TYPES))],
+            'published_at' => ['nullable', 'date_format:Y-m-d'],
         ];
     }
 
@@ -75,6 +84,8 @@ class PageForm extends Form
             'content' => $this->rich($this->content) ?: null,
             'slug' => $page->is_home ? $page->slug : $this->slug,
             'status' => $page->is_home ? 'published' : $this->status,
+            'type' => $page->is_home ? Page::TYPE_PAGE : $this->type,
+            'published_at' => $this->type === Page::TYPE_POST ? ($this->published_at ?: ($page->published_at ?? now())) : null,
             'image' => $this->image,
             'updated_by' => $user->id,
             ...$this->seoAttributes(),

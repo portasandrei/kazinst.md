@@ -43,6 +43,14 @@ class ShopController extends Controller
         return view('shop.categories', ['roots' => Category::roots()]);
     }
 
+    public function blog()
+    {
+        $posts = Page::posts()->paginate(12);
+        abort_if($posts->isEmpty() && $posts->currentPage() > 1, 404);
+
+        return view('shop.blog', ['posts' => $posts]);
+    }
+
     private function idsIn(string $slug, int $limit): array
     {
         $cat = Category::tree()->first(fn ($c) => $c->slug === $slug && ! $c->parent_id);
@@ -114,6 +122,7 @@ class ShopController extends Controller
         return view('shop.page', [
             'page' => $page,
             'saleProducts' => $slug === 'reduceri' ? true : null,
+            'related' => $page->isPost() ? Page::posts()->whereKeyNot($page->id)->limit(3)->get() : collect(),
             'service' => in_array($slug, ['kazinst-service', 'punere-in-functiune', 'deservire-tehnica', 'reparatii'], true),
         ]);
     }
@@ -126,6 +135,9 @@ class ShopController extends Controller
                 return collect(config('shop.locales'))->mapWithKeys(fn ($l) => [$l => $url($l)])->all();
             };
             $urls[] = ['loc' => $alt(fn ($l) => localized_url('', $l)), 'lastmod' => now()->toDateString(), 'priority' => '1.0'];
+            if (Page::posts()->exists()) {
+                $urls[] = ['loc' => $alt(fn ($l) => localized_url('blog', $l)), 'lastmod' => Page::posts()->first()->updated_at?->toDateString(), 'priority' => '0.5'];
+            }
             foreach (Category::tree()->filter(fn ($c) => $c->product_count > 0) as $c) {
                 $urls[] = ['loc' => $alt(fn ($l) => $c->url($l)), 'lastmod' => $c->updated_at?->toDateString(), 'priority' => '0.8'];
             }

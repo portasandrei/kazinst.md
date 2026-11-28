@@ -58,6 +58,7 @@ $storefront = function () {
     Route::get('cautare', [ShopController::class, 'search'])->name('search');
     Route::get('cos', [ShopController::class, 'cart'])->name('cart');
     Route::get('categorii', [ShopController::class, 'categories'])->name('categories');
+    Route::get('blog', [ShopController::class, 'blog'])->name('blog');
     Route::get('{slug}', [ShopController::class, 'page'])->where('slug', '[a-z0-9\-_]+')->name('page');
 };
 

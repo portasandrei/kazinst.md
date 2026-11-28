@@ -14,7 +14,7 @@
     $canonical = $canonical ?: url()->current();
     $alternates = $alternates ?: collect(config('shop.locales'))->mapWithKeys(fn ($l) => [$l => switch_locale_url($l)])->all();
     $roots = \App\Models\Category::roots();
-    $menu = \App\Models\MenuItem::for('main');
+    $menu = \App\Models\MenuItem::tree('main');
     $phone = setting('phone_main');
     $mobile = setting('phone_mobile');
 @endphp
@@ -117,7 +117,28 @@
     <nav class="hidden border-t border-ink-100 lg:block" aria-label="Main">
         <div class="container-x flex h-11 items-center gap-1 whitespace-nowrap text-[0.875rem] font-medium text-ink-700">
             @foreach ($menu as $item)
-                <a href="{{ $item->href() }}" @class(['rounded-full px-3 py-1.5 transition hover:bg-ink-100 hover:text-ink-950', 'text-ember-700' => $item->url === '/reduceri'])>{{ $item->label }}</a>
+                @if ($item->children->isEmpty())
+                    <a href="{{ $item->href() }}" @if ($item->isActive()) aria-current="page" @endif
+                       @class(['rounded-full px-3 py-1.5 transition hover:bg-ink-100 hover:text-ink-950', 'text-ember-700' => $item->url === '/reduceri', 'bg-ink-100 text-ink-950' => $item->isActive()])>{{ $item->label }}</a>
+                @else
+                    {{-- Dropdown: opens on hover and on click / keyboard; the label itself stays a link. --}}
+                    <div class="relative" x-data="{ open: false }" @pointerenter="$event.pointerType === 'mouse' && (open = true)" @pointerleave="$event.pointerType === 'mouse' && (open = false)" @click.outside="open = false" @focusout="$el.contains($event.relatedTarget) || (open = false)" @keydown.escape.stop="open = false">
+                        <div @class(['flex items-center rounded-full transition hover:bg-ink-100 hover:text-ink-950', 'bg-ink-100 text-ink-950' => $item->isActive()])>
+                            <a href="{{ $item->href() }}" class="py-1.5 pl-3">{{ $item->label }}</a>
+                            <button type="button" @click="open = $event.detail === 0 ? !open : true" :aria-expanded="open" aria-haspopup="true" class="grid h-8 w-7 place-items-center" aria-label="{{ $item->label }}: {{ __('shop.submenu') }}">
+                                <x-icon name="chevron-down" class="size-3.5 transition" ::class="open && 'rotate-180'" />
+                            </button>
+                        </div>
+                        <div x-show="open" x-cloak x-transition.opacity.duration.150ms class="absolute left-0 top-full z-50 pt-1.5">
+                            <ul class="min-w-56 rounded-2xl bg-white p-1.5 shadow-[var(--shadow-pop)] ring-1 ring-ink-200/70">
+                                @foreach ($item->children as $child)
+                                    <li><a href="{{ $child->href() }}" @if ($child->isActive()) aria-current="page" @endif
+                                           @class(['block rounded-xl px-3.5 py-2.5 text-ink-700 hover:bg-ink-50 hover:text-ember-700', 'text-ember-700' => $child->isActive()])>{{ $child->label }}</a></li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    </div>
+                @endif
             @endforeach
             <button type="button" x-data @click="$dispatch('open-lead', { type: 'service' })" class="ml-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-ember-700 hover:bg-ember-50">
                 <x-icon name="wrench" class="size-4" /> {{ __('shop.service_cta') }}
@@ -191,6 +212,9 @@
                 <p class="px-3 pb-1 pt-5 text-xs font-semibold uppercase tracking-wide text-ink-500">Kazinst</p>
                 @foreach ($menu as $item)
                     <a href="{{ $item->href() }}" class="block rounded-lg px-3 py-2.5 font-medium">{{ $item->label }}</a>
+                    @foreach ($item->children as $child)
+                        <a href="{{ $child->href() }}" class="ml-3 block border-l border-ink-200 px-3 py-2 text-sm text-ink-600">{{ $child->label }}</a>
+                    @endforeach
                 @endforeach
             </div>
             <div class="border-t border-ink-100 p-4">
@@ -236,7 +260,7 @@
         <div>
             <h2 class="text-sm font-semibold text-white" style="font-family: var(--font-sans); letter-spacing: 0">Kazinst</h2>
             <ul class="mt-4 space-y-2 text-sm">
-                @foreach ($menu->concat(\App\Models\MenuItem::for('footer'))->unique('url') as $item)
+                @foreach (\App\Models\MenuItem::for('main')->whereNull('parent_id')->concat(\App\Models\MenuItem::for('footer'))->unique('url') as $item)
                     <li><a href="{{ $item->href() }}" class="hover:text-white">{{ $item->label }}</a></li>
                 @endforeach
             </ul>

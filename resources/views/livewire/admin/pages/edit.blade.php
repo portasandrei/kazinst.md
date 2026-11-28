@@ -24,6 +24,14 @@
                 @if (! $pg?->is_home)
                     <label class="label" for="ps">Status</label>
                     <select id="ps" wire:model="form.status" class="field"><option value="published">Publicată</option><option value="draft">Ciornă</option></select>
+                    <label class="label mt-4" for="pt">Tip</label>
+                    <select id="pt" wire:model.live="form.type" class="field">@foreach (\App\Models\Page::TYPES as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select>
+                    @if ($form->type === \App\Models\Page::TYPE_POST)
+                        <label class="label mt-4" for="pd">Data publicării</label>
+                        <input id="pd" type="date" wire:model="form.published_at" class="field">
+                        @error('form.published_at')<p class="mt-1 text-xs text-rust-600">{{ $message }}</p>@enderror
+                        <p class="mt-1.5 text-xs text-ink-500">Articolele apar pe pagina <a href="{{ localized_url('blog') }}" target="_blank" class="text-ember-700 underline">/blog</a>, cele mai noi primele. Imaginea de mai jos devine coperta articolului.</p>
+                    @endif
                 @else
                     <p class="text-sm text-ink-500">Pagina principală: conținutul apare sub secțiunile homepage-ului.</p>
                 @endif

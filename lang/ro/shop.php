@@ -3,6 +3,13 @@
 return [
     'catalog' => 'Catalog',
     'all_categories' => 'Toate categoriile',
+    'blog' => 'Blog',
+    'blog_sub' => 'Sfaturi despre încălzire, montaj și întreținerea echipamentelor de la specialiștii Kazinst.',
+    'blog_empty' => 'Încă nu sunt articole publicate.',
+    'read_more' => 'Citește articolul',
+    'related_posts' => 'Alte articole',
+    'all_posts' => 'Toate articolele',
+    'submenu' => 'deschide submeniul',
     'search_placeholder' => 'Caută centrale, boilere, radiatoare, fitinguri…',
     'search' => 'Căutare',
     'search_results' => 'Rezultate pentru „:q”',

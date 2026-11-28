@@ -30,6 +30,6 @@ class DatabaseSeeder extends Seeder
             $this->command?->info("Created {$role->value}: {$email}".(env('SEED_'.strtoupper($role->value).'_PASSWORD') ? '' : ' (random password — reset it in Admin → Utilizatori)'));
         }
 
-        $this->call([SlideSeeder::class, PageContentSeeder::class]);
+        $this->call([SlideSeeder::class, PageContentSeeder::class, BlogSeeder::class]);
     }
 }
