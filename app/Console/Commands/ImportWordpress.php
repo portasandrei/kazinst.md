@@ -315,7 +315,7 @@ class ImportWordpress extends Command
             }
             MenuItem::create(['location' => 'main', 'label' => $this->tr($item['title']), 'url' => rtrim($url, '/') ?: '/', 'sort' => $i]);
         }
-        foreach ([['Kazinst Service', 'kazinst-service'], ['Contacte', 'contacte'], ['Politica de confidențialitate', 'privacy-policy'], ['Reduceri', 'reduceri']] as $i => [$label, $slug]) {
+        foreach ([['Contacte', 'contacte'], ['Politica de confidențialitate', 'privacy-policy'], ['Reduceri', 'reduceri']] as $i => [$label, $slug]) {
             MenuItem::create(['location' => 'footer', 'label' => ['ro' => $label], 'url' => '/'.$slug, 'sort' => $i]);
         }
     }

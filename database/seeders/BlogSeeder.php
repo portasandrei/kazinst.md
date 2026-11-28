@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Turns the service articles into blog posts and groups them in the main menu under one "Blog" item:
- * Reduceri · Parteneri · Blog ▾ (articles) · Contacte. The Kazinst Service page stays reachable from the footer.
+ * Reduceri · Parteneri · Blog ▾ (articles) · Contacte.
  *
  * Safe to re-run; does nothing once the menu has a Blog item.
  */
@@ -40,7 +40,7 @@ class BlogSeeder extends Seeder
 
     private function groupMenu(): void
     {
-        MenuItem::where('location', 'main')->where('url', '/kazinst-service')->get()->each->delete();
+        MenuItem::where('url', '/kazinst-service')->get()->each->delete();
 
         $items = MenuItem::where('location', 'main')->orderBy('sort')->get();
         if ($items->isEmpty() || $items->contains(fn (MenuItem $m) => trim($m->url, '/') === 'blog')) {
