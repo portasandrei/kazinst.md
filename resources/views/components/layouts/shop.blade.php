@@ -82,7 +82,7 @@
 </div>
 
 {{-- Header --}}
-<header x-data="{ menu: false, catalog: false }" @keydown.escape.window="menu = false; catalog = false"
+<header x-data="{ menu: false, catalog: false, active: {{ $roots->first()?->id ?? 'null' }} }" @keydown.escape.window="menu = false; catalog = false"
         :class="menu && '!z-[60]'" class="sticky top-0 z-40 border-b border-ink-200/70 bg-white/[0.97]">
     <div class="container-x flex h-[4.25rem] items-center gap-3 lg:gap-6">
         <button type="button" class="grid size-11 place-items-center rounded-full hover:bg-ink-100 lg:hidden" @click="menu = true" aria-label="{{ __('shop.menu') }}">
@@ -92,7 +92,7 @@
             <img src="{{ asset('images/brand/logo.png') }}" alt="{{ $siteName }}" width="192" height="42" class="h-8 w-auto sm:h-9">
         </a>
 
-        <button type="button" @click="catalog = !catalog" :aria-expanded="catalog"
+        <button type="button" @click="catalog = !catalog" :aria-expanded="catalog" aria-controls="kz-catalog"
                 class="btn-dark hidden h-11 px-4 lg:inline-flex">
             <x-icon name="menu" class="size-[1.1rem]" x-show="!catalog" /><x-icon name="x" class="size-[1.1rem]" x-show="catalog" x-cloak />
             {{ __('shop.catalog') }}
@@ -148,34 +148,80 @@
         </div>
     </nav>
 
-    {{-- Desktop mega catalog --}}
+    {{-- Desktop mega catalog: main categories on the left; hovering (or focusing) one shows its subcategories as picture cards and its top brands. --}}
+    @php($menuBrands = \App\Models\Category::menuBrands())
     <div x-show="catalog" x-cloak x-transition.opacity.duration.150ms @click.outside="catalog = false"
-         class="absolute inset-x-0 top-full hidden border-b border-ink-200 bg-white shadow-[var(--shadow-pop)] lg:block">
-        <div class="container-x grid max-h-[70vh] grid-cols-4 gap-x-8 gap-y-6 overflow-y-auto py-8 xl:grid-cols-5">
-            @foreach ($roots as $root)
-                <div>
-                    <a href="{{ $root->url() }}" class="group flex items-center gap-3 font-semibold text-ink-950 hover:text-ember-600">
-                        <span class="grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-white ring-1 ring-ink-200/70">
-                            @if ($root->thumbnail())
-                                <img src="{{ media_url($root->thumbnail(), 160) }}" alt="" width="48" height="48" loading="lazy" decoding="async" class="size-full object-contain p-1 transition duration-300 group-hover:scale-110">
-                            @else
-                                <x-icon name="box" class="size-5 text-ink-400" />
-                            @endif
-                        </span>
-                        <span class="leading-snug">{{ $root->name }}</span>
+         class="absolute inset-x-0 top-full hidden pt-2 lg:block" id="kz-catalog">
+        <div class="container-x">
+            <div class="grid h-[min(42rem,calc(100vh-9rem))] grid-cols-[19rem_1fr] overflow-hidden rounded-3xl bg-white shadow-[var(--shadow-pop)] ring-1 ring-ink-200/70">
+                {{-- Main categories --}}
+                <nav class="flex flex-col gap-1 overflow-y-auto border-r border-ink-100 p-2.5" aria-label="{{ __('shop.catalog') }}">
+                    @foreach ($roots as $root)
+                        <a href="{{ $root->url() }}" @mouseenter="active = {{ $root->id }}" @focus="active = {{ $root->id }}"
+                           :class="active === {{ $root->id }} ? 'bg-ink-900 text-white' : 'bg-ink-50 text-ink-800 hover:bg-ink-100'"
+                           class="group flex items-center gap-3 rounded-full py-1 pl-1 pr-3 text-[0.76rem] font-semibold uppercase tracking-wide transition">
+                            <span class="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-white ring-1 ring-ink-200/70">
+                                @if ($root->thumbnail())
+                                    <img src="{{ media_url($root->thumbnail(), 160) }}" alt="" width="36" height="36" loading="lazy" decoding="async" class="size-full object-contain p-1">
+                                @else
+                                    <x-icon name="box" class="size-4 text-ink-400" />
+                                @endif
+                            </span>
+                            <span class="min-w-0 flex-1 leading-tight">{{ $root->name }}</span>
+                            <x-icon name="chevron-right" class="size-4 shrink-0 opacity-60" />
+                        </a>
+                    @endforeach
+                    <a href="{{ localized_url('reduceri') }}" class="mt-1 flex items-center gap-3 rounded-full bg-ember-500 py-1 pl-1 pr-3 text-[0.76rem] font-semibold uppercase tracking-wide text-white transition hover:bg-ember-600"
+                       @mouseenter="active = null" @focus="active = null">
+                        <span class="grid size-8 shrink-0 place-items-center rounded-full bg-white/15 text-base font-bold">%</span>
+                        <span class="flex-1">{{ __('shop.sale_title') }}</span>
                     </a>
-                    <ul class="mt-2 space-y-1 pl-[3.75rem] text-sm text-ink-600">
-                        @foreach ($root->children->filter(fn ($c) => $c->product_count > 0) as $child)
-                            <li><a href="{{ $child->url() }}" class="hover:text-ember-600">{{ $child->name }}</a></li>
-                        @endforeach
-                    </ul>
+                    <a href="{{ localized_url('categorii') }}" class="mt-auto flex items-center justify-between rounded-full px-3 py-2 text-sm font-semibold text-ember-700 hover:bg-ember-50">
+                        {{ __('shop.all_categories') }} <x-icon name="arrow-right" class="size-4" />
+                    </a>
+                </nav>
+
+                {{-- Subcategories of the active category --}}
+                <div class="relative overflow-y-auto p-5">
+                    @foreach ($roots as $root)
+                        @php($children = $root->children->filter(fn ($c) => $c->product_count > 0)->values())
+                        @php($brands = collect($menuBrands[$root->id] ?? [])->reject(fn ($b) => in_array(mb_strtolower($b['name']), ['altele', 'other', 'другие'], true)))
+                        <section x-show="active === {{ $root->id }}" @if (! $loop->first) x-cloak @endif aria-label="{{ $root->name }}">
+                            <div class="mb-4 flex items-baseline justify-between gap-4">
+                                <h2 class="text-lg font-semibold text-ink-950">{{ $root->name }}</h2>
+                                <a href="{{ $root->url() }}" class="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-ember-700 hover:text-ember-800">
+                                    {{ __('shop.view_all') }} <span class="font-normal text-ink-400">({{ $root->product_count }})</span> <x-icon name="arrow-right" class="size-4" />
+                                </a>
+                            </div>
+                            <div class="grid grid-cols-3 gap-3 xl:grid-cols-4">
+                                @forelse ($children as $child)
+                                    <a href="{{ $child->url() }}" class="group flex flex-col rounded-2xl bg-ink-50 p-3 ring-1 ring-transparent transition hover:bg-white hover:ring-ember-300 hover:shadow-sm">
+                                        <span class="line-clamp-2 min-h-[2.2em] text-center text-[0.72rem] font-semibold uppercase leading-tight tracking-wide text-ink-700 group-hover:text-ember-700">{{ $child->name }}</span>
+                                        <span class="mt-2 grid aspect-[4/3] place-items-center overflow-hidden">
+                                            @if ($child->thumbnail())
+                                                <img src="{{ media_url($child->thumbnail(), 320) }}" alt="" width="160" height="120" loading="lazy" decoding="async"
+                                                     class="max-h-full w-auto object-contain mix-blend-multiply transition duration-300 group-hover:scale-105">
+                                            @else
+                                                <x-icon name="box" class="size-8 text-ink-300" />
+                                            @endif
+                                        </span>
+                                        <span class="mt-1 text-center text-[0.7rem] text-ink-400">{{ __('shop.products_count', ['count' => $child->product_count]) }}</span>
+                                    </a>
+                                @empty
+                                    <a href="{{ $root->url() }}" class="col-span-full rounded-2xl bg-ink-50 p-6 text-center text-sm font-semibold text-ember-700 hover:bg-ember-50">{{ __('shop.view_all') }} — {{ $root->name }}</a>
+                                @endforelse
+                            </div>
+                            @if ($brands->isNotEmpty())
+                                <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-ink-100 pt-4">
+                                    <span class="mr-1 text-xs font-semibold uppercase tracking-wide text-ink-500">{{ __('shop.brands') }}</span>
+                                    @foreach ($brands as $brand)
+                                        <a href="{{ $root->url() }}?f[0]={{ $brand['id'] }}" class="chip bg-white px-3 py-1.5 text-ink-700 ring-1 ring-ink-200 hover:text-ember-700 hover:ring-ember-300">{{ $brand['name'] }}</a>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </section>
+                    @endforeach
                 </div>
-            @endforeach
-        </div>
-        <div class="border-t border-ink-100 bg-ink-50">
-            <div class="container-x flex items-center justify-between py-3 text-sm">
-                <span class="text-ink-500">{{ __('shop.products_count', ['count' => $roots->sum('product_count')]) }}</span>
-                <a href="{{ localized_url('categorii') }}" class="inline-flex items-center gap-1.5 font-semibold text-ember-600 hover:text-ember-700">{{ __('shop.all_categories') }} <x-icon name="arrow-right" class="size-4" /></a>
             </div>
         </div>
     </div>

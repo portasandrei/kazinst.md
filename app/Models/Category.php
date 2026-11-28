@@ -37,6 +37,7 @@ class Category extends Model
     public static function flushTree(): void
     {
         Cache::forget('category-tree');
+        Cache::forget('menu-brands');
         self::$memo = null;
     }
 
@@ -159,6 +160,43 @@ class Category extends Model
     }
 
     /** IDs of this category and all descendants. */
+    /**
+     * Most common brands among the published products of each top-level category, for the catalog menu.
+     *
+     * @return array<int, list<array{id: int, name: string, count: int}>> root category id => brands
+     */
+    public static function menuBrands(int $limit = 6): array
+    {
+        return Cache::remember('menu-brands', now()->addHours(6), function () use ($limit) {
+            // Brand attributes: "brand" and the per-family "producator_*" ones imported from WooCommerce.
+            $attributeIds = Attribute::where('slug', 'brand')->orWhere('slug', 'like', 'producator%')->pluck('id');
+            if ($attributeIds->isEmpty()) {
+                return [];
+            }
+            $brands = [];
+            foreach (self::roots() as $root) {
+                $rows = DB::table('attribute_value_product as avp')
+                    ->join('attribute_values as av', 'av.id', '=', 'avp.attribute_value_id')
+                    ->join('products as p', 'p.id', '=', 'avp.product_id')
+                    ->join('category_product as cp', 'cp.product_id', '=', 'p.id')
+                    ->whereIn('av.attribute_id', $attributeIds)
+                    ->where('p.status', 'published')
+                    ->whereIn('cp.category_id', $root->descendantIds())
+                    ->groupBy('av.id')
+                    ->selectRaw('av.id, count(distinct p.id) as c')
+                    ->orderByDesc('c')->limit($limit)->get();
+                $values = AttributeValue::whereIn('id', $rows->pluck('id'))->get()->keyBy('id');
+                $brands[$root->id] = $rows->map(fn ($row) => [
+                    'id' => (int) $row->id,
+                    'name' => (string) $values[$row->id]?->getTranslation('value', config('shop.default_locale')),
+                    'count' => (int) $row->c,
+                ])->filter(fn ($b) => $b['name'] !== '')->values()->all();
+            }
+
+            return $brands;
+        });
+    }
+
     public function descendantIds(): array
     {
         $tree = self::tree();

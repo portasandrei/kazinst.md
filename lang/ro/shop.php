@@ -142,6 +142,7 @@ return [
     'sale_title' => 'Produse la reducere',
     'free_delivery' => 'Livrare gratuită în Chișinău de la :sum',
     'view_all' => 'Vezi toate',
+    'brands' => 'Branduri',
     'popular' => 'Cele mai căutate',
     'hero_title' => 'Căldură sigură pentru casa ta',
     'hero_sub' => 'Centrale termice, boilere, radiatoare și tot ce trebuie pentru instalație — cu punere în funcțiune și service de la aceeași echipă.',
