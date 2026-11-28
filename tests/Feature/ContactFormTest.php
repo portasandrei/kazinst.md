@@ -101,6 +101,12 @@ class ContactFormTest extends ShopTestCase
             ->set('values.contact_email', 'a@kazinst.test; b@kazinst.test')->set('values.contact_subject', 'Mesaj: {subject}')->call('save')->assertHasNoErrors();
 
         $this->assertSame('a@kazinst.test; b@kazinst.test', setting('contact_email'));
+
+        // At most 10 recipients per list.
+        $eleven = implode(', ', array_map(fn ($i) => "r{$i}@kazinst.test", range(1, 11)));
+        Livewire::actingAs($this->user(Role::Admin))->test(Settings::class)
+            ->set('values.site_name', 'Kazinst')->set('values.phone_main', '+373 22 866 877')
+            ->set('values.order_email', $eleven)->call('save')->assertHasErrors('values.order_email');
     }
 
     public function test_admin_messages_page_lists_reads_and_manages_messages(): void

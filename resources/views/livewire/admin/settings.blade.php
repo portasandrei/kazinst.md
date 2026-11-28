@@ -18,6 +18,27 @@
                         @elseif ($type === 'textarea')
                             <label class="label" for="s-{{ $key }}">{{ __($label) }}</label>
                             <textarea id="s-{{ $key }}" wire:model="values.{{ $key }}" rows="3" class="field"></textarea>
+                        @elseif ($type === 'emails')
+                            {{-- Recipient list: one address per row; stored comma-separated. --}}
+                            <div x-data="emailList(@js($key), {{ \App\Livewire\Admin\Settings::MAX_RECIPIENTS }})" wire:ignore.self>
+                                <label class="label" for="s-{{ $key }}">{{ __($label) }}</label>
+                                <ul class="space-y-1.5" x-show="list.length" aria-live="polite">
+                                    <template x-for="(email, i) in list" :key="email">
+                                        <li class="flex items-center gap-2 rounded-lg bg-ink-50 py-1.5 pl-3 pr-1.5 text-sm ring-1 ring-ink-200">
+                                            <x-icon name="mail" class="size-4 shrink-0 text-ink-400" />
+                                            <span class="min-w-0 flex-1 truncate" x-text="email"></span>
+                                            <button type="button" @click="remove(i)" class="grid size-8 place-items-center rounded-md text-ink-400 hover:bg-rust-50 hover:text-rust-600" :aria-label="@js(__('Remove')) + ' ' + email"><x-icon name="x" class="size-4" /></button>
+                                        </li>
+                                    </template>
+                                </ul>
+                                <div class="mt-2 flex gap-2" x-show="list.length < max">
+                                    <input id="s-{{ $key }}" type="email" x-model="draft" @keydown.enter.prevent="add()" @keydown="error = ''" class="field" placeholder="{{ __('name@example.com') }}" autocomplete="off" :aria-invalid="error !== ''">
+                                    <button type="button" @click="add()" class="btn-ghost h-11 shrink-0"><x-icon name="plus" class="size-4" /> {{ __('Add') }}</button>
+                                </div>
+                                <p class="mt-1 text-xs text-rust-600" x-show="error" x-text="error" role="alert"></p>
+                                <p class="mt-1 text-xs text-ink-500" x-show="!list.length">{{ __('No recipients yet: the fallback address is used.') }}</p>
+                                <p class="mt-1 text-xs text-ink-500" x-show="list.length >= max">{{ __('Maximum :count addresses.', ['count' => \App\Livewire\Admin\Settings::MAX_RECIPIENTS]) }}</p>
+                            </div>
                         @else
                             <label class="label" for="s-{{ $key }}">{{ __($label) }}</label>
                             <input id="s-{{ $key }}" wire:model="values.{{ $key }}" class="field">
@@ -30,3 +51,28 @@
         <div class="lg:col-span-2"><button class="btn-primary h-11 px-8">{{ __('Save settings') }}</button></div>
     </form>
 </div>
+
+@script
+<script>
+    // Editable list of email addresses bound to a comma-separated setting.
+    Alpine.data('emailList', (key, max) => ({
+        key, max, draft: '', error: '',
+        list: [],
+        init() {
+            this.list = String($wire.values[key] || '').split(/[,;\s]+/).map((e) => e.trim()).filter(Boolean);
+        },
+        sync() { $wire.set('values.' + this.key, this.list.join(', '), false); },
+        add() {
+            const email = this.draft.trim().toLowerCase();
+            if (!email) return;
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { this.error = @js(__('Enter a valid email address.')); return; }
+            if (this.list.includes(email)) { this.error = @js(__('This address is already in the list.')); return; }
+            if (this.list.length >= this.max) return;
+            this.list.push(email);
+            this.draft = '';
+            this.sync();
+        },
+        remove(i) { this.list.splice(i, 1); this.sync(); },
+    }));
+</script>
+@endscript

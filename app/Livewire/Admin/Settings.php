@@ -15,13 +15,15 @@ class Settings extends AdminComponent
     /** Editable keys: [key => [label, rules, type]]. */
     public const FIELDS = [
         'site_name' => ['Site name', 'required|string|max:60', 'text'],
+        'company_name' => ['Company legal name (privacy policy, e.g. Kazinst SRL)', 'nullable|string|max:120', 'text'],
+        'company_idno' => ['Company IDNO (fiscal code)', 'nullable|string|max:20|regex:/^[0-9]*$/', 'text'],
         'site_tagline' => ['Tagline / short description', 'nullable|string|max:200', 'text'],
         'phone_main' => ['Main phone', 'required|string|max:30', 'text'],
         'phone_mobile' => ['Mobile phone', 'nullable|string|max:30', 'text'],
         'phone_service' => ['Service phone', 'nullable|string|max:30', 'text'],
         'email' => ['Email', 'nullable|email|max:120', 'text'],
-        'contact_email' => ['Contact form: send messages to (several addresses separated by commas; empty = Email)', ['nullable', 'string', 'max:500', 'EMAIL_LIST'], 'text'],
-        'order_email' => ['Orders: send new orders to (several addresses separated by commas; empty = contact form address)', ['nullable', 'string', 'max:500', 'EMAIL_LIST'], 'text'],
+        'contact_email' => ['Contact form: recipients (empty = Email above)', ['nullable', 'string', 'max:1000', 'EMAIL_LIST'], 'emails'],
+        'order_email' => ['Orders: recipients of new orders (empty = contact form recipients)', ['nullable', 'string', 'max:1000', 'EMAIL_LIST'], 'emails'],
         'order_subject' => ['Orders: email subject for the shop ({number}, {name}, {total}, {site})', 'nullable|string|max:150', 'text'],
         'contact_subject' => ['Contact form: email subject ({name}, {subject}, {site})', 'nullable|string|max:150', 'text'],
         'address' => ['Address', 'nullable|string|max:200', 'text'],
@@ -39,6 +41,9 @@ class Settings extends AdminComponent
         'chat_instructions' => ['Additional instructions for the assistant', 'nullable|string|max:3000', 'textarea'],
     ];
 
+    /** Maximum addresses per recipient list (contact form, orders). */
+    public const MAX_RECIPIENTS = 10;
+
     public array $values = [];
 
     public function mount(): void
@@ -52,7 +57,7 @@ class Settings extends AdminComponent
     public function save(): void
     {
         $rules = collect(self::FIELDS)->mapWithKeys(fn ($f, $k) => ["values.{$k}" => is_array($f[1])
-            ? array_map(fn ($r) => $r === 'EMAIL_LIST' ? new EmailList : $r, $f[1]) : $f[1]])->all();
+            ? array_map(fn ($r) => $r === 'EMAIL_LIST' ? new EmailList(self::MAX_RECIPIENTS) : $r, $f[1]) : $f[1]])->all();
         $this->validate($rules);
         foreach (array_keys(self::FIELDS) as $k) {
             Setting::put($k, strip_tags(trim((string) $this->values[$k])));

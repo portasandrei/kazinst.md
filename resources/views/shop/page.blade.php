@@ -13,7 +13,7 @@
                     <img src="{{ media_url($page->image, 1200) }}" alt="" width="1200" height="675" class="mt-6 aspect-[16/9] w-full max-w-3xl rounded-[var(--radius-card)] object-cover">
                 @endif
                 @if ($page->content)
-                    <div class="prose-kz mt-6 max-w-3xl">{!! rich_html($page->content) !!}</div>
+                    <div class="prose-kz mt-6 max-w-3xl">{!! rich_html(page_tokens($page->content)) !!}</div>
                 @endif
             </article>
             @if ($service)

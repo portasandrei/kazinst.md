@@ -34,6 +34,6 @@ class DatabaseSeeder extends Seeder
             User::ensureSuperAdmin($email);
         }
 
-        $this->call([SlideSeeder::class, PageContentSeeder::class, BlogSeeder::class]);
+        $this->call([SlideSeeder::class, PageContentSeeder::class, BlogSeeder::class, PrivacyPolicySeeder::class]);
     }
 }

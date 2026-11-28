@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Setting;
+use Illuminate\Support\HtmlString;
 
 if (! function_exists('localized_url')) {
     /** URL for a path in a locale. Romanian (default) has no prefix, Russian uses /ru. */
@@ -147,8 +148,33 @@ if (! function_exists('working_hours_lines')) {
 
 if (! function_exists('working_hours_html')) {
     /** Opening hours as escaped HTML with a line break between entries. */
-    function working_hours_html(): \Illuminate\Support\HtmlString
+    function working_hours_html(): HtmlString
     {
-        return new \Illuminate\Support\HtmlString(implode('<br>', array_map('e', working_hours_lines())));
+        return new HtmlString(implode('<br>', array_map('e', working_hours_lines())));
+    }
+}
+
+if (! function_exists('page_tokens')) {
+    /**
+     * Fills the company placeholders used in editable page texts (e.g. the privacy policy) from Admin → Settings:
+     * {company}, {idno}, {address}, {email}, {phone}, {site}, {domain}. Values are HTML-escaped.
+     */
+    function page_tokens(?string $html): string
+    {
+        if (! $html || ! str_contains($html, '{')) {
+            return (string) $html;
+        }
+        $site = (string) setting('site_name', 'Kazinst');
+        $idno = trim((string) setting('company_idno'));
+
+        return strtr($html, array_map(fn ($v) => e((string) $v), [
+            '{company}' => setting('company_name') ?: $site,
+            '{idno}' => $idno !== '' ? ' (IDNO '.$idno.')' : '',
+            '{address}' => setting_localized('address'),
+            '{email}' => setting('email'),
+            '{phone}' => setting('phone_main'),
+            '{site}' => $site,
+            '{domain}' => parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'kazinst.md',
+        ]));
     }
 }
