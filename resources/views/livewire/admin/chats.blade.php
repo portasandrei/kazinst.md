@@ -80,7 +80,7 @@
 
                     <form wire:submit="saveChatName" class="mt-3 flex items-end gap-2">
                         <div class="min-w-0 flex-1">
-                            <label for="chat-name" class="label">{{ __('Your name in the chat') }}</label>
+                            <label for="chat-name" class="label">{{ __('Your name in the chat (optional, overrides Settings)') }}</label>
                             <input id="chat-name" wire:model="chatName" maxlength="60" class="field py-2" placeholder="{{ auth()->user()->chatDisplayName() }}">
                         </div>
                         <button type="submit" class="btn-ghost h-10 shrink-0">{{ __('Save') }}</button>

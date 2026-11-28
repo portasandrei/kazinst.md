@@ -7,6 +7,7 @@ use App\Livewire\Admin\Chats;
 use App\Livewire\Shop\ChatWidget;
 use App\Models\ChatMessage;
 use App\Models\ChatSession;
+use App\Models\Setting;
 use Livewire\Livewire;
 
 class OperatorChatTest extends ShopTestCase
@@ -62,6 +63,14 @@ class OperatorChatTest extends ShopTestCase
         $user = $this->user(Role::Manager); // editors have no access to chats
         $user->forceFill(['name' => 'Maria Ionescu'])->save();
         $this->assertSame('Maria · consultant Kazinst', $user->chatDisplayName());
+
+        // Site-wide name from Settings → Chat, per language.
+        Setting::put('chat_operator_name', 'Echipa Kazinst');
+        Setting::put('chat_operator_name_ru', 'Команда Kazinst');
+        $this->assertSame('Echipa Kazinst', $user->chatDisplayName());
+        app()->setLocale('ru');
+        $this->assertSame('Команда Kazinst', $user->chatDisplayName());
+        app()->setLocale('ro');
 
         Livewire::actingAs($user)->test(Chats::class)->set('chatName', 'Maria de la Kazinst')->call('saveChatName');
         $this->assertSame('Maria de la Kazinst', $user->fresh()->chatDisplayName());

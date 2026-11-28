@@ -38,6 +38,8 @@ class Settings extends AdminComponent
         'chat_enabled' => ['Chat enabled on the site', 'in:0,1', 'toggle'],
         'chat_model' => ['OpenAI model (empty = from .env)', 'nullable|string|max:60|regex:/^[a-z0-9.\-]+$/', 'text'],
         'chat_greeting_ro' => ['Welcome message (RO)', 'nullable|string|max:300', 'textarea'],
+        'chat_operator_name' => ['Name shown for staff replies (RO, empty = first name · consultant Kazinst)', 'nullable|string|max:60', 'text'],
+        'chat_operator_name_ru' => ['Name shown for staff replies (RU)', 'nullable|string|max:60', 'text'],
         'chat_suggestions_ro' => ['Suggested questions (RO)', ['nullable', 'string', 'max:2000', 'TEXT_LINES'], 'lines'],
         'chat_suggestions_ru' => ['Suggested questions (RU)', ['nullable', 'string', 'max:2000', 'TEXT_LINES'], 'lines'],
         'chat_greeting_ru' => ['Welcome message (RU)', 'nullable|string|max:300', 'textarea'],

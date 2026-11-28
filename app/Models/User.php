@@ -40,10 +40,15 @@ class User extends Authenticatable
         return $this->is_active && $this->role->can($ability);
     }
 
-    /** How visitors see this user in the chat: the chosen chat name, or "First name · Kazinst consultant". */
+    /**
+     * How visitors see this user's chat replies: the user's own chat name, else the site-wide name from
+     * Admin → Settings → Chat (per language), else "First name · Kazinst consultant".
+     */
     public function chatDisplayName(): string
     {
-        return trim((string) $this->chat_name) ?: explode(' ', trim($this->name))[0].' · '.__('shop.chat_operator');
+        return trim((string) $this->chat_name)
+            ?: trim((string) setting_localized('chat_operator_name'))
+            ?: explode(' ', trim($this->name))[0].' · '.__('shop.chat_operator');
     }
 
     public function initials(): string
