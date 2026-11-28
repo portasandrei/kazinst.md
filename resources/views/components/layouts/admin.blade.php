@@ -14,6 +14,7 @@
         ['Conținut', null, null, null],
         ['Pagini', 'admin.pages', 'file', 'pages'],
         ['Meniuri', 'admin.menus', 'menu', 'menus'],
+        ['Slider', 'admin.slides', 'image', 'slides'],
         ['Sistem', null, null, null],
         ['Utilizatori', 'admin.users', 'users', 'admin'],
         ['Redirectări', 'admin.redirects', 'link', 'admin'],

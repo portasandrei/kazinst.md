@@ -18,7 +18,7 @@
                 </label>
 
                 <div>
-                    <p class="mb-2 text-sm font-semibold">{{ __('shop.price') }}, lei</p>
+                    <p class="mb-2 text-sm font-semibold">{{ __('shop.price') }}, {{ __('shop.currency_short') }}</p>
                     <div class="flex items-center gap-2">
                         <input type="number" inputmode="numeric" wire:model.live.debounce.600ms="min" placeholder="{{ $priceRange?->lo ? floor($priceRange->lo) : __('shop.from') }}" class="field py-2" aria-label="{{ __('shop.from') }}">
                         <span class="text-ink-400">—</span>

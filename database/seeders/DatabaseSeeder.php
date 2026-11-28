@@ -29,5 +29,7 @@ class DatabaseSeeder extends Seeder
             User::create(['name' => $name, 'email' => $email, 'password' => $password, 'role' => $role, 'is_active' => true]);
             $this->command?->info("Created {$role->value}: {$email}".(env('SEED_'.strtoupper($role->value).'_PASSWORD') ? '' : ' (random password — reset it in Admin → Utilizatori)'));
         }
+
+        $this->call([SlideSeeder::class, RussianPagesSeeder::class]);
     }
 }

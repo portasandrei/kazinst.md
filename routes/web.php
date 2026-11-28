@@ -31,6 +31,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'ability:dashboard']
         Route::get('pagini/{page}', Admin\Pages\Edit::class)->name('pages.edit');
     });
     Route::get('meniuri', Admin\Menus::class)->name('menus')->middleware('ability:menus');
+    Route::get('slider', Admin\Slides::class)->name('slides')->middleware('ability:slides');
 
     Route::get('comenzi', Admin\Orders::class)->name('orders')->middleware('ability:orders');
     Route::get('lead-uri', Admin\Leads::class)->name('leads')->middleware('ability:leads');
@@ -56,6 +57,7 @@ $storefront = function () {
     Route::get('produs/{path}', [ShopController::class, 'product'])->where('path', '.+')->name('product');
     Route::get('cautare', [ShopController::class, 'search'])->name('search');
     Route::get('cos', [ShopController::class, 'cart'])->name('cart');
+    Route::get('categorii', [ShopController::class, 'categories'])->name('categories');
     Route::get('{slug}', [ShopController::class, 'page'])->where('slug', '[a-z0-9\-_]+')->name('page');
 };
 

@@ -62,7 +62,7 @@ if (! function_exists('format_price')) {
         $amount = (float) $amount;
         $decimals = floor($amount) == $amount ? 0 : 2;
 
-        return number_format($amount, $decimals, ',', ' ').($currency ? ' lei' : '');
+        return number_format($amount, $decimals, ',', ' ').($currency ? ' '.__('shop.currency_short') : '');
     }
 }
 
@@ -80,6 +80,18 @@ if (! function_exists('setting')) {
         }
 
         return ($value === null || $value === '') ? $default : $value;
+    }
+}
+
+if (! function_exists('setting_localized')) {
+    /** Setting in the current locale: `{key}_{locale}` (e.g. address_ru) when filled, otherwise `{key}`. */
+    function setting_localized(string $key, mixed $default = null): mixed
+    {
+        $locale = app()->getLocale();
+
+        return $locale !== config('shop.default_locale')
+            ? setting($key.'_'.$locale, setting($key, $default))
+            : setting($key, $default);
     }
 }
 

@@ -18,7 +18,7 @@ class CartPage extends Component
 
     public string $email = '';
 
-    public string $city = 'Chișinău';
+    public string $city = '';
 
     public string $address = '';
 
@@ -27,6 +27,11 @@ class CartPage extends Component
     public string $delivery = 'pickup';
 
     public ?string $placed = null;
+
+    public function mount(): void
+    {
+        $this->city = __('shop.city_name');
+    }
 
     public function setQty(Cart $cart, int $productId, int $qty): void
     {

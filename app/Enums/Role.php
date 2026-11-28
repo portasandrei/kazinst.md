@@ -21,8 +21,8 @@ enum Role: string
     {
         return match ($this) {
             self::Admin => 'Acces complet: utilizatori, setări, toate modulele.',
-            self::Manager => 'Produse, stocuri, prețuri, comenzi, lead-uri, chat.',
-            self::Editor => 'Pagini, meniuri, SEO, texte produse, lead-uri.',
+            self::Manager => 'Produse, stocuri, prețuri, comenzi, lead-uri, chat, slider.',
+            self::Editor => 'Pagini, meniuri, slider, SEO, texte produse, lead-uri.',
         };
     }
 
@@ -34,8 +34,8 @@ enum Role: string
         }
 
         $map = [
-            self::Manager->value => ['dashboard', 'products', 'products.content', 'stock', 'categories', 'attributes', 'orders', 'leads', 'chats', 'seo'],
-            self::Editor->value => ['dashboard', 'pages', 'menus', 'seo', 'products.content', 'leads'],
+            self::Manager->value => ['dashboard', 'products', 'products.content', 'stock', 'categories', 'attributes', 'orders', 'leads', 'chats', 'seo', 'slides'],
+            self::Editor->value => ['dashboard', 'pages', 'menus', 'slides', 'seo', 'products.content', 'leads'],
         ];
 
         return in_array($ability, $map[$this->value], true);

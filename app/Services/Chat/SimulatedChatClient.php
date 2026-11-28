@@ -48,7 +48,7 @@ final class SimulatedChatClient implements ChatCompletionClient
         'potrivit', 'potrivită', 'ma', 'mă', 'intereseaza', 'interesează', 'in', 'în', 'din', 'pe', 'e', 'este', 'sunt',
     ];
 
-    public function complete(array $messages, array $tools): ?array
+    public function complete(array $messages, array $tools, array $options = []): ?array
     {
         $last = end($messages) ?: [];
         $locale = $this->locale($messages);
@@ -140,7 +140,7 @@ final class SimulatedChatClient implements ChatCompletionClient
         [$name, $args, $result] = $this->lastToolExchange($messages);
 
         if ($name === 'show_contact_form') {
-            return $this->text($this->t('form_'.($args['type'] ?? 'consultation'), $locale, ['hours' => setting('working_hours', '')]));
+            return $this->text($this->t('form_'.($args['type'] ?? 'consultation'), $locale, ['hours' => setting_localized('working_hours', '')]));
         }
 
         if ($name === 'search_products') {

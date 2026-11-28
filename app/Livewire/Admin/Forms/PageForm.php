@@ -15,7 +15,7 @@ class PageForm extends Form
     use HandlesTranslations;
 
     /** Slugs reserved by storefront routes. */
-    private const RESERVED = ['admin', 'categorie', 'produs', 'cautare', 'cos', 'ru', 'ro', 'thumbs', 'storage', 'livewire', 'sitemap', 'up'];
+    private const RESERVED = ['admin', 'categorie', 'produs', 'cautare', 'cos', 'categorii', 'ru', 'ro', 'thumbs', 'storage', 'livewire', 'sitemap', 'up'];
 
     public ?Page $page = null;
 

@@ -39,8 +39,9 @@
     <meta property="og:locale" content="{{ $locale === 'ru' ? 'ru_RU' : 'ro_RO' }}">
     @if ($image)<meta property="og:image" content="{{ $image }}">@endif
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="theme-color" content="#1d2430">
-    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <meta name="theme-color" content="#900000">
+    <link rel="icon" href="{{ asset('images/brand/icon-180.png') }}" type="image/png" sizes="180x180">
+    <link rel="apple-touch-icon" href="{{ asset('images/brand/icon-180.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
     <script type="application/ld+json">{!! json_encode([
@@ -48,7 +49,7 @@
         '@type' => 'HVACBusiness',
         'name' => $siteName,
         'url' => url('/'),
-        'logo' => asset('favicon.svg'),
+        'logo' => asset('images/brand/logo.png'),
         'telephone' => $phone,
         'email' => setting('email'),
         'address' => ['@type' => 'PostalAddress', 'streetAddress' => 'str. Lunca Bâcului 26/1', 'addressLocality' => 'Chișinău', 'addressCountry' => 'MD'],
@@ -61,19 +62,19 @@
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">Skip</a>
 
 {{-- Top bar --}}
-<div class="hidden bg-ink-950 text-[0.8125rem] text-ink-300 md:block">
+<div class="hidden bg-ember-600 text-[0.8125rem] text-white/85 md:block">
     <div class="container-x flex h-9 items-center justify-between gap-6">
         <div class="flex items-center gap-5">
-            <span class="flex items-center gap-1.5"><x-icon name="pin" class="size-3.5 text-ember-400" />{{ setting('address') }}</span>
-            <span class="hidden items-center gap-1.5 xl:flex"><x-icon name="clock" class="size-3.5 text-ember-400" />{{ setting('working_hours') }}</span>
+            <span class="flex items-center gap-1.5"><x-icon name="pin" class="size-3.5 text-white" />{{ setting_localized('address') }}</span>
+            <span class="hidden items-center gap-1.5 xl:flex"><x-icon name="clock" class="size-3.5 text-white" />{{ setting_localized('working_hours') }}</span>
         </div>
         <div class="flex items-center gap-5">
             @if ($free = setting('free_delivery_from'))
-                <span class="flex items-center gap-1.5"><x-icon name="truck" class="size-3.5 text-ember-400" />{{ __('shop.free_delivery', ['sum' => format_price($free)]) }}</span>
+                <span class="flex items-center gap-1.5"><x-icon name="truck" class="size-3.5 text-white" />{{ __('shop.free_delivery', ['sum' => format_price($free)]) }}</span>
             @endif
             <div class="flex items-center gap-1 font-medium">
                 @foreach (config('shop.locales') as $l)
-                    <a href="{{ $alternates[$l] }}" hreflang="{{ $l }}" @class(['rounded px-1.5 py-0.5 uppercase', 'bg-white/10 text-white' => $l === $locale, 'hover:text-white' => $l !== $locale])>{{ $l }}</a>
+                    <a href="{{ $alternates[$l] }}" hreflang="{{ $l }}" @class(['rounded px-1.5 py-0.5 uppercase', 'bg-white text-ember-600' => $l === $locale, 'hover:text-white' => $l !== $locale])>{{ $l }}</a>
                 @endforeach
             </div>
         </div>
@@ -87,9 +88,8 @@
         <button type="button" class="grid size-11 place-items-center rounded-full hover:bg-ink-100 lg:hidden" @click="menu = true" aria-label="Menu">
             <x-icon name="menu" class="size-6" />
         </button>
-        <a href="{{ localized_url('') }}" class="flex shrink-0 items-center gap-2" aria-label="{{ $siteName }}">
-            <span class="grid size-9 place-items-center rounded-xl bg-ember-500 text-white"><x-icon name="flame" class="size-5" /></span>
-            <span class="font-display text-[1.15rem] font-bold tracking-tight text-ink-950">KAZINST</span>
+        <a href="{{ localized_url('') }}" class="flex shrink-0 items-center" aria-label="{{ $siteName }}">
+            <img src="{{ asset('images/brand/logo.png') }}" alt="{{ $siteName }}" width="192" height="42" class="h-8 w-auto sm:h-9">
         </a>
 
         <button type="button" @click="catalog = !catalog" :aria-expanded="catalog"
@@ -131,14 +131,29 @@
         <div class="container-x grid max-h-[70vh] grid-cols-4 gap-x-8 gap-y-6 overflow-y-auto py-8 xl:grid-cols-5">
             @foreach ($roots as $root)
                 <div>
-                    <a href="{{ $root->url() }}" class="font-semibold text-ink-950 hover:text-ember-700">{{ $root->name }}</a>
-                    <ul class="mt-2 space-y-1 text-sm text-ink-600">
-                        @foreach ($root->children->filter(fn ($c) => $c->product_count > 0)->take(7) as $child)
-                            <li><a href="{{ $child->url() }}" class="hover:text-ink-950">{{ $child->name }}</a></li>
+                    <a href="{{ $root->url() }}" class="group flex items-center gap-3 font-semibold text-ink-950 hover:text-ember-600">
+                        <span class="grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-white ring-1 ring-ink-200/70">
+                            @if ($root->image)
+                                <img src="{{ media_url($root->image, 160) }}" alt="" width="48" height="48" loading="lazy" decoding="async" class="size-full object-contain p-1 transition duration-300 group-hover:scale-110">
+                            @else
+                                <x-icon name="box" class="size-5 text-ink-400" />
+                            @endif
+                        </span>
+                        <span class="leading-snug">{{ $root->name }}</span>
+                    </a>
+                    <ul class="mt-2 space-y-1 pl-[3.75rem] text-sm text-ink-600">
+                        @foreach ($root->children->filter(fn ($c) => $c->product_count > 0) as $child)
+                            <li><a href="{{ $child->url() }}" class="hover:text-ember-600">{{ $child->name }}</a></li>
                         @endforeach
                     </ul>
                 </div>
             @endforeach
+        </div>
+        <div class="border-t border-ink-100 bg-ink-50">
+            <div class="container-x flex items-center justify-between py-3 text-sm">
+                <span class="text-ink-500">{{ __('shop.products_count', ['count' => $roots->sum('product_count')]) }}</span>
+                <a href="{{ localized_url('categorii') }}" class="inline-flex items-center gap-1.5 font-semibold text-ember-600 hover:text-ember-700">{{ __('shop.all_categories') }} <x-icon name="arrow-right" class="size-4" /></a>
+            </div>
         </div>
     </div>
 
@@ -149,7 +164,7 @@
              x-transition:enter="transition duration-300 ease-[var(--ease-out-quart)]" x-transition:enter-start="-translate-x-full"
              x-transition:leave="transition duration-200" x-transition:leave-end="-translate-x-full">
             <div class="flex h-16 items-center justify-between border-b border-ink-100 px-4">
-                <span class="font-display font-bold">KAZINST</span>
+                <img src="{{ asset('images/brand/logo.png') }}" alt="{{ $siteName }}" width="192" height="42" class="h-8 w-auto">
                 <button type="button" @click="menu = false" class="grid size-10 place-items-center rounded-full hover:bg-ink-100" aria-label="Close"><x-icon name="x" /></button>
             </div>
             <div class="flex-1 overflow-y-auto px-2 py-3">
@@ -157,7 +172,10 @@
                 @foreach ($roots as $root)
                     <div x-data="{ o: false }">
                         <div class="flex items-center">
-                            <a href="{{ $root->url() }}" class="flex-1 rounded-lg px-3 py-2.5 font-medium">{{ $root->name }}</a>
+                            <a href="{{ $root->url() }}" class="flex flex-1 items-center gap-3 rounded-lg px-3 py-2 font-medium">
+                                <span class="grid size-9 shrink-0 place-items-center overflow-hidden rounded-md bg-white ring-1 ring-ink-200/70">@if ($root->image)<img src="{{ media_url($root->image, 160) }}" alt="" width="36" height="36" loading="lazy" class="size-full object-contain p-0.5">@endif</span>
+                                {{ $root->name }}
+                            </a>
                             @if ($root->children->isNotEmpty())
                                 <button type="button" @click="o = !o" class="grid size-10 place-items-center text-ink-500" :aria-expanded="o"><x-icon name="chevron-down" class="size-4 transition" ::class="o && 'rotate-180'" /></button>
                             @endif
@@ -169,6 +187,7 @@
                         </div>
                     </div>
                 @endforeach
+                <a href="{{ localized_url('categorii') }}" class="mt-1 flex items-center gap-1.5 rounded-lg px-3 py-2.5 text-sm font-semibold text-ember-600">{{ __('shop.all_categories') }} <x-icon name="arrow-right" class="size-4" /></a>
                 <p class="px-3 pb-1 pt-5 text-xs font-semibold uppercase tracking-wide text-ink-500">Kazinst</p>
                 @foreach ($menu as $item)
                     <a href="{{ $item->href() }}" class="block rounded-lg px-3 py-2.5 font-medium">{{ $item->label }}</a>
@@ -194,11 +213,17 @@
 <footer class="mt-16 bg-ink-950 text-ink-300">
     <div class="container-x grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div>
-            <a href="{{ localized_url('') }}" class="flex items-center gap-2 text-white">
-                <span class="grid size-9 place-items-center rounded-xl bg-ember-500"><x-icon name="flame" class="size-5" /></span>
-                <span class="font-display text-lg font-bold">KAZINST</span>
+            <a href="{{ localized_url('') }}" class="inline-flex rounded-lg bg-white px-3 py-2">
+                <img src="{{ asset('images/brand/logo.png') }}" alt="{{ $siteName }}" width="192" height="42" loading="lazy" class="h-8 w-auto">
             </a>
-            <p class="mt-4 max-w-xs text-sm leading-relaxed">{{ setting('site_tagline') }}</p>
+            <p class="mt-4 max-w-xs text-sm leading-relaxed">{{ __('shop.footer_about') }}</p>
+            <div class="mt-5 flex gap-2">
+                @foreach ([['facebook_url', 'facebook', 'Facebook'], ['instagram_url', 'instagram', 'Instagram'], ['telegram_url', 'send', 'Telegram']] as [$key, $icon, $label])
+                    @if ($url = setting($key))
+                        <a href="{{ $url }}" target="_blank" rel="noopener" class="grid size-9 place-items-center rounded-full bg-white/10 text-white transition hover:bg-ember-500" aria-label="{{ $label }}"><x-icon :name="$icon" class="size-4" /></a>
+                    @endif
+                @endforeach
+            </div>
         </div>
         <div>
             <h2 class="font-sans text-sm font-semibold tracking-normal text-white" style="font-family: var(--font-sans)">{{ __('shop.catalog') }}</h2>
@@ -223,8 +248,8 @@
                     <li><a href="{{ tel_href($ph) }}" class="flex items-center gap-2 font-medium text-white tabular-nums hover:text-ember-300"><x-icon name="phone" class="size-4 text-ember-400" />{{ $ph }}</a></li>
                 @endforeach
                 <li class="flex items-start gap-2"><x-icon name="mail" class="mt-0.5 size-4 shrink-0 text-ember-400" /><a href="mailto:{{ setting('email') }}" class="hover:text-white">{{ setting('email') }}</a></li>
-                <li class="flex items-start gap-2"><x-icon name="pin" class="mt-0.5 size-4 shrink-0 text-ember-400" />{{ setting('address') }}</li>
-                <li class="flex items-start gap-2"><x-icon name="clock" class="mt-0.5 size-4 shrink-0 text-ember-400" />{{ setting('working_hours') }}</li>
+                <li class="flex items-start gap-2"><x-icon name="pin" class="mt-0.5 size-4 shrink-0 text-ember-400" />{{ setting_localized('address') }}</li>
+                <li class="flex items-start gap-2"><x-icon name="clock" class="mt-0.5 size-4 shrink-0 text-ember-400" />{{ setting_localized('working_hours') }}</li>
             </ul>
         </div>
     </div>

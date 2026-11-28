@@ -14,7 +14,7 @@ final class Phone implements ValidationRule
         $digits = preg_replace('/\D/', '', $value);
 
         if (! preg_match('/^[\d\s+\-()]+$/', $value) || strlen($digits) < 6 || strlen($digits) > 15) {
-            $fail(__('validation.regex', ['attribute' => $attribute]));
+            $fail('validation.phone')->translate();
         }
     }
 

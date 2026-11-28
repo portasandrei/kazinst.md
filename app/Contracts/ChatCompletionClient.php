@@ -13,7 +13,8 @@ interface ChatCompletionClient
     /**
      * @param  array<int, array<string, mixed>>  $messages
      * @param  array<int, array<string, mixed>>  $tools
+     * @param  array<string, mixed>  $options  extra request fields (e.g. response_format, max_tokens)
      * @return array<string, mixed>|null
      */
-    public function complete(array $messages, array $tools): ?array;
+    public function complete(array $messages, array $tools, array $options = []): ?array;
 }

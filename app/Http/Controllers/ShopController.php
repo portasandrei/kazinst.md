@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Page;
 use App\Models\Product;
+use App\Models\Slide;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
@@ -15,8 +16,10 @@ class ShopController extends Controller
         $page = Page::where('is_home', true)->first();
         $data = Cache::remember('home:'.app()->getLocale(), now()->addMinutes(30), fn () => [
             'featured' => Product::published()->where('stock_status', '!=', 'outofstock')->whereNotNull('image')
-                ->orderByDesc('is_featured')->orderByDesc('total_sales')->orderByDesc('id')->limit(10)->pluck('id')->all(),
+                ->orderByDesc('is_featured')->orderByDesc('id')->limit(10)->pluck('id')->all(),
             'sale' => Product::published()->whereNotNull('sale_price')->whereColumn('price', '<', 'regular_price')->limit(8)->pluck('id')->all(),
+            'bestsellers' => Product::published()->where('stock_status', '!=', 'outofstock')->where('total_sales', '>', 0)
+                ->orderByDesc('total_sales')->limit(10)->pluck('id')->all(),
             'boilers' => $this->idsIn('centrale', 8),
         ]);
         $load = fn ($ids) => Product::with('categories')->whereIn('id', $ids)->get()->sortBy(fn ($p) => array_search($p->id, $ids))->values();
@@ -27,9 +30,17 @@ class ShopController extends Controller
             'roots' => Category::roots()->sortBy(fn ($c) => $c->slug === 'centrale' ? -1 : $c->sort)->values(),
             'featured' => $load($data['featured']),
             'sale' => $load($data['sale']),
+            'bestsellers' => $load($data['bestsellers'] ?? []),
+            'slides' => Slide::forHome(),
             'boilers' => $load($data['boilers']),
             'productCount' => Product::published()->count(),
         ]);
+    }
+
+    /** Every visible category, as a two-level directory (the "all categories" page). */
+    public function categories()
+    {
+        return view('shop.categories', ['roots' => Category::roots()]);
     }
 
     private function idsIn(string $slug, int $limit): array

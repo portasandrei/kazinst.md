@@ -6,42 +6,42 @@
         $centrale = $roots->firstWhere('slug', 'centrale');
     @endphp
 
-    {{-- Hero: one clear message, one primary action, the real phone number. --}}
-    <section class="relative overflow-hidden bg-ink-950 text-white">
-        <div class="pointer-events-none absolute -right-40 -top-40 size-[38rem] rounded-full bg-ember-500/25 blur-3xl"></div>
-        <div class="pointer-events-none absolute -bottom-48 left-1/3 size-[30rem] rounded-full bg-ember-700/20 blur-3xl"></div>
-        <div class="container-x relative grid items-center gap-10 py-14 lg:grid-cols-[1.15fr_1fr] lg:py-20">
-            <div class="animate-rise">
-                <p class="mb-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-ember-200 ring-1 ring-white/10">
-                    <x-icon name="shield" class="size-3.5" /> {{ __('shop.products_count', ['count' => number_format($productCount, 0, ',', ' ')]) }} · Chișinău
-                </p>
-                <h1 class="max-w-xl text-[2.2rem] font-bold leading-[1.08] sm:text-5xl">{{ __('shop.hero_title') }}</h1>
-                <p class="mt-5 max-w-lg text-[1.05rem] leading-relaxed text-ink-300">{{ __('shop.hero_sub') }}</p>
-                <div class="mt-8 flex flex-wrap items-center gap-3">
-                    @if ($centrale)
-                        <a href="{{ $centrale->url() }}" class="btn-primary h-12 px-6 text-[0.95rem]">{{ __('shop.hero_cta') }} <x-icon name="arrow-right" class="size-4" /></a>
-                    @endif
-                    <button type="button" x-data @click="$dispatch('open-lead', { type: 'consultation' })" class="btn h-12 px-6 text-[0.95rem] text-white ring-1 ring-inset ring-white/25 hover:bg-white/10">
-                        {{ __('shop.request_call') }}
-                    </button>
-                </div>
-            </div>
-            <div class="relative hidden lg:block">
-                <div class="grid grid-cols-2 gap-3">
-                    @foreach ($featured->take(4) as $i => $p)
-                        <a href="{{ $p->url() }}" @class(['group rounded-2xl bg-white p-4 text-ink-950 transition hover:-translate-y-1', 'translate-y-6' => $i % 2 === 1])>
-                            <img src="{{ $p->imageUrl(320) }}" alt="{{ $p->name }}" width="320" height="320" class="aspect-square w-full object-contain mix-blend-multiply" @if ($i < 2) fetchpriority="high" @else loading="lazy" @endif>
-                            <p class="mt-2 line-clamp-1 text-sm font-medium">{{ $p->name }}</p>
-                            <p class="text-sm font-semibold text-ember-700 tabular-nums">{{ format_price($p->price) }}</p>
+    @if ($slides->isNotEmpty())
+        <x-slot:head>
+            <link rel="preload" as="image" href="{{ media_url($slides->first()->image, 1200) }}" imagesrcset="{{ media_url($slides->first()->image, 800) }} 800w, {{ media_url($slides->first()->image, 1200) }} 1200w" imagesizes="(min-width: 1024px) 62vw, 100vw" fetchpriority="high">
+        </x-slot:head>
+    @endif
+
+    {{-- Hero: managed slider (Admin → Slider) + one clear message, one primary action, the real phone number. --}}
+    <section class="container-x pt-5 lg:pt-6">
+        <div @class(['grid gap-4 lg:gap-5', 'lg:grid-cols-[1.65fr_1fr]' => $slides->isNotEmpty()])>
+            @if ($slides->isNotEmpty())
+                <x-hero-slider :slides="$slides" />
+            @endif
+            <div class="relative flex flex-col justify-center overflow-hidden rounded-[var(--radius-card)] bg-ink-950 p-7 text-white sm:p-9">
+                <div class="pointer-events-none absolute -right-28 -top-28 size-80 rounded-full bg-ember-500/45 blur-3xl"></div>
+                <div class="pointer-events-none absolute -bottom-32 -left-16 size-72 rounded-full bg-ember-700/30 blur-3xl"></div>
+                <div class="relative animate-rise">
+                    <p class="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-ember-200 ring-1 ring-white/10">
+                        <x-icon name="shield" class="size-3.5" /> {{ __('shop.products_count', ['count' => number_format($productCount, 0, ',', ' ')]) }} · {{ __('shop.city_name') }}
+                    </p>
+                    <h1 class="text-[1.9rem] font-bold leading-[1.1] text-white sm:text-4xl">{{ __('shop.hero_title') }}</h1>
+                    <p class="mt-4 text-[0.975rem] leading-relaxed text-ink-300">{{ __('shop.hero_sub') }}</p>
+                    <div class="mt-7 flex flex-wrap items-center gap-3">
+                        @if ($centrale)
+                            <a href="{{ $centrale->url() }}" class="btn-primary h-12 px-6 text-[0.95rem]">{{ __('shop.hero_cta') }} <x-icon name="arrow-right" class="size-4" /></a>
+                        @endif
+                        <a href="{{ tel_href(setting('phone_main')) }}" class="btn h-12 px-5 text-[0.95rem] text-white ring-1 ring-inset ring-white/25 hover:bg-white/10">
+                            <x-icon name="phone" class="size-4" /> {{ setting('phone_main') }}
                         </a>
-                    @endforeach
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
     {{-- Trust strip --}}
-    <section class="border-b border-ink-200/70 bg-white">
+    <section class="mt-5 border-y border-ink-200/70 bg-white">
         <div class="container-x grid grid-cols-2 gap-4 py-5 text-sm lg:grid-cols-4">
             @foreach ([['truck', __('shop.free_delivery', ['sum' => format_price(setting('free_delivery_from', 3000))])], ['wrench', __('shop.lead_types.installation')], ['shield', 'Garanție oficială'], ['phone', setting('phone_main')]] as [$ic, $txt])
                 <div class="flex items-center gap-3 text-ink-700">
