@@ -96,7 +96,7 @@ class Slides extends AdminComponent
         }
 
         $this->showForm = false;
-        $this->toast('Slide salvat.');
+        $this->toast(__('Slide saved.'));
     }
 
     public function toggle(int $id): void
@@ -126,7 +126,7 @@ class Slides extends AdminComponent
     public function delete(int $id): void
     {
         Slide::findOrFail($id)->delete();
-        $this->toast('Slide șters.');
+        $this->toast(__('Slide deleted.'));
     }
 
     private function resetForm(): void

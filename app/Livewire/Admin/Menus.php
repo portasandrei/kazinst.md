@@ -6,7 +6,7 @@ use App\Models\MenuItem;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Title;
 
-#[Title('Meniuri')]
+#[Title('Menus')]
 class Menus extends AdminComponent
 {
     protected string $ability = 'menus';
@@ -81,11 +81,11 @@ class Menus extends AdminComponent
         }
         Cache::forget("menu:{$this->location}");
         $this->load();
-        $this->toast('Meniul a fost salvat.');
+        $this->toast(__('Menu saved.'));
     }
 
     public function render()
     {
-        return view('livewire.admin.menus', ['locations' => MenuItem::LOCATIONS]);
+        return view('livewire.admin.menus', ['locations' => MenuItem::locations()]);
     }
 }

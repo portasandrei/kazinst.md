@@ -10,7 +10,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Title;
 use Livewire\WithFileUploads;
 
-#[Title('Pagină')]
+#[Title('Page')]
 class Edit extends AdminComponent
 {
     use WithFileUploads;
@@ -39,10 +39,10 @@ class Edit extends AdminComponent
         try {
             $page = $this->form->save($this->user());
         } catch (ValidationException $e) {
-            $this->toast('Verificați câmpurile marcate.', 'error');
+            $this->toast(__('Check the highlighted fields.'), 'error');
             throw $e;
         }
-        $this->toast('Pagina a fost salvată.');
+        $this->toast(__('Page saved.'));
         if ($isNew) {
             return $this->redirectRoute('admin.pages.edit', $page, navigate: true);
         }

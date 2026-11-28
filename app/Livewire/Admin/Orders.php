@@ -8,7 +8,7 @@ use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 
-#[Title('Comenzi')]
+#[Title('Orders')]
 class Orders extends AdminComponent
 {
     use WithTable;
@@ -37,14 +37,14 @@ class Orders extends AdminComponent
     {
         validator(['s' => $status], ['s' => Rule::in(array_keys(Order::STATUSES))])->validate();
         Order::findOrFail($id)->update(['status' => $status]);
-        $this->toast('Status actualizat.');
+        $this->toast(__('Status updated.'));
     }
 
     public function saveNote(): void
     {
         $this->validate(['adminNote' => 'nullable|string|max:5000']);
         Order::findOrFail($this->openId)->update(['admin_note' => $this->adminNote]);
-        $this->toast('Notă salvată.');
+        $this->toast(__('Note saved.'));
     }
 
     public function render()

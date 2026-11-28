@@ -155,7 +155,7 @@ class ProductForm extends Form
 
     protected function validationAttributes(): array
     {
-        return ['name.ro' => 'denumire (RO)', 'regular_price' => 'preț', 'sale_price' => 'preț redus', 'slug' => 'slug'];
+        return ['name.ro' => __('name (RO)'), 'regular_price' => __('price'), 'sale_price' => __('sale price'), 'slug' => 'slug'];
     }
 
     /** Only the content fields an editor may change. */

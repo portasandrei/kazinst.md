@@ -3,10 +3,12 @@
 namespace App\Providers;
 
 use App\Contracts\ChatCompletionClient;
+use App\Http\Middleware\SetAdminLocale;
 use App\Services\Chat\OpenAiClient;
 use App\Services\Chat\SimulatedChatClient;
 use App\Services\ChatAssistant;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -35,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Livewire updates of admin components keep the admin language.
+        Livewire::addPersistentMiddleware([SetAdminLocale::class]);
     }
 }

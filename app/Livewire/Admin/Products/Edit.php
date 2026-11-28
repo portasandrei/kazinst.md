@@ -14,7 +14,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\WithFileUploads;
 
-#[Title('Produs')]
+#[Title('Product')]
 class Edit extends AdminComponent
 {
     use WithFileUploads;
@@ -128,10 +128,10 @@ class Edit extends AdminComponent
         try {
             $product = $this->form->save($this->user(), $stock);
         } catch (ValidationException $e) {
-            $this->toast('Verificați câmpurile marcate.', 'error');
+            $this->toast(__('Check the highlighted fields.'), 'error');
             throw $e;
         }
-        $this->toast('Produsul a fost salvat.');
+        $this->toast(__('Product saved.'));
 
         if ($isNew) {
             return $this->redirectRoute('admin.products.edit', $product, navigate: true);

@@ -11,14 +11,26 @@ class Lead extends Model
     protected $guarded = ['id'];
 
     public const TYPES = [
-        'consultation' => 'Consultație produs',
-        'installation' => 'Punere în funcțiune',
-        'service' => 'Deservire tehnică',
-        'repair' => 'Reparație',
-        'quote' => 'Ofertă de preț',
+        'consultation' => 'Product consultation',
+        'installation' => 'Commissioning',
+        'service' => 'Maintenance',
+        'repair' => 'Repair',
+        'quote' => 'Price quote',
     ];
 
-    public const STATUSES = ['new' => 'Nou', 'contacted' => 'Contactat', 'won' => 'Câștigat', 'lost' => 'Pierdut'];
+    public const STATUSES = ['new' => 'New', 'contacted' => 'Contacted', 'won' => 'Won', 'lost' => 'Lost'];
+
+    /** Type labels in the admin language. */
+    public static function types(): array
+    {
+        return array_map(fn (string $label) => __($label), self::TYPES);
+    }
+
+    /** Status labels in the admin language. */
+    public static function statuses(): array
+    {
+        return array_map(fn (string $label) => __($label), self::STATUSES);
+    }
 
     public function product(): BelongsTo
     {

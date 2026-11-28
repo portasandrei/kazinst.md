@@ -1,8 +1,8 @@
 <div>
-    <x-admin.header title="Conversații chat" subtitle="Discuțiile vizitatorilor cu asistentul AI." />
+    <x-admin.header title="{{ __('Chat conversations') }}" subtitle="{{ __('Visitors\' conversations with the AI assistant.') }}" />
     @unless ($aiEnabled)
         <div class="mb-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-ink-800 ring-1 ring-amber-600/20">
-            <strong>OpenAI nu este configurat.</strong> Chatul funcționează în mod de bază (căutare după cuvinte cheie + formular). Setați <code class="text-xs">OPENAI_API_KEY</code> în fișierul <code class="text-xs">.env</code> pentru răspunsuri AI.
+            <strong>{{ __('OpenAI is not configured.') }}</strong> {{ __('The chat runs in basic mode (keyword search + form). Set') }} <code class="text-xs">OPENAI_API_KEY</code> {{ __('in the file') }} <code class="text-xs">.env</code> {{ __('for AI answers.') }}
         </div>
     @endunless
     <div class="grid gap-6 xl:grid-cols-[1fr_30rem]">
@@ -12,14 +12,14 @@
                     <li wire:click="open('{{ $s->id }}')" wire:key="cs-{{ $s->id }}" @class(['flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-ink-50/60', 'bg-ember-50/60' => $openId === $s->id])>
                         <span class="grid size-9 shrink-0 place-items-center rounded-full bg-ink-100"><x-icon name="chat" class="size-4 text-ink-600" /></span>
                         <div class="min-w-0 flex-1">
-                            <p class="truncate text-sm font-medium">{{ $s->lead?->name ?? 'Vizitator anonim' }} <span class="text-xs font-normal text-ink-400">{{ strtoupper($s->locale) }}</span></p>
+                            <p class="truncate text-sm font-medium">{{ $s->lead?->name ?? __('Anonymous visitor') }} <span class="text-xs font-normal text-ink-400">{{ strtoupper($s->locale) }}</span></p>
                             <p class="truncate text-xs text-ink-500">{{ parse_url((string) $s->page_url, PHP_URL_PATH) }}</p>
                         </div>
                         @if ($s->lead)<x-admin.badge tone="moss">Lead</x-admin.badge>@endif
                         <div class="shrink-0 text-right text-xs text-ink-500"><span class="tabular-nums">{{ $s->messages_count }}</span> mesaje<br>{{ $s->updated_at->diffForHumans() }}</div>
                     </li>
                 @empty
-                    <li class="px-4 py-12 text-center text-sm text-ink-500">Nicio conversație încă.</li>
+                    <li class="px-4 py-12 text-center text-sm text-ink-500">{{ __('No conversations yet.') }}</li>
                 @endforelse
             </ul>
             <div class="border-t border-ink-100 p-4">{{ $sessions->links() }}</div>
@@ -27,7 +27,7 @@
         <aside class="xl:sticky xl:top-8 xl:self-start">
             @if ($current)
                 <div class="adm-card p-5">
-                    <p class="text-xs text-ink-500">Început {{ $current->created_at->format('d.m.Y H:i') }}</p>
+                    <p class="text-xs text-ink-500">{{ __('Started :date', ['date' => $current->created_at->format('d.m.Y H:i')]) }}</p>
                     <div class="mt-3 max-h-[60vh] space-y-2 overflow-y-auto rounded-xl bg-ink-50 p-3">
                         @foreach ($current->messages as $m)
                             <div @class(['max-w-[90%] whitespace-pre-line rounded-xl px-3 py-2 text-sm', 'ml-auto bg-ink-900 text-white' => $m->role === 'user', 'bg-white ring-1 ring-ink-200' => $m->role !== 'user'])>{{ $m->content }}</div>
@@ -38,7 +38,7 @@
                     @endif
                 </div>
             @else
-                <div class="adm-card p-10 text-center text-sm text-ink-500">Selectați o conversație.</div>
+                <div class="adm-card p-10 text-center text-sm text-ink-500">{{ __('Select a conversation.') }}</div>
             @endif
         </aside>
     </div>

@@ -9,7 +9,7 @@ use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 
-#[Title('Mesaje contact')]
+#[Title('Contact messages')]
 class ContactMessages extends AdminComponent
 {
     use WithTable;
@@ -37,7 +37,7 @@ class ContactMessages extends AdminComponent
     {
         validator(['status' => $status], ['status' => ['required', Rule::in(array_keys(ContactMessage::STATUSES))]])->validate();
         ContactMessage::findOrFail($id)->update(['status' => $status, 'spam_reason' => $status === 'spam' ? 'marcat manual' : null]);
-        $this->toast('Status actualizat.');
+        $this->toast(__('Status updated.'));
     }
 
     /** Sends the email again, e.g. after fixing the address in Setări or for a message wrongly marked as spam. */
@@ -46,21 +46,21 @@ class ContactMessages extends AdminComponent
         $message = ContactMessage::findOrFail($id);
         $contacts->notify($message);
         $message->refresh()->mail_error
-            ? $this->toast('Emailul nu a putut fi trimis: '.$message->mail_error, 'error')
-            : $this->toast('Emailul a fost trimis.');
+            ? $this->toast(__('The email could not be sent: :error', ['error' => $message->mail_error]), 'error')
+            : $this->toast(__('The email was sent.'));
     }
 
     public function delete(int $id): void
     {
         ContactMessage::findOrFail($id)->delete();
         $this->openId = $this->openId === $id ? null : $this->openId;
-        $this->toast('Mesajul a fost șters.');
+        $this->toast(__('Message deleted.'));
     }
 
     public function emptySpam(): void
     {
         $count = ContactMessage::where('status', 'spam')->delete();
-        $this->toast("{$count} mesaje spam șterse.");
+        $this->toast(__(':count spam messages deleted.', ['count' => $count]));
     }
 
     public function render()

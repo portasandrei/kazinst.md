@@ -6,6 +6,10 @@ return [
 
     // Staging copies (e.g. kazinst.md/nou) must not be indexed next to the live site.
     'noindex' => (bool) env('SHOP_NOINDEX', false),
+
+    // Email of the protected super-admin account, created by the seeder / `php artisan kazinst:super-admin`.
+    // Set once; afterwards the address can be changed directly in the users table (the is_super_admin flag stays).
+    'super_admin_email' => env('SUPER_ADMIN_EMAIL', env('SEED_ADMIN_EMAIL')),
     'locale_names' => ['ro' => 'Română', 'ru' => 'Русский'],
 
     'currency' => 'MDL',

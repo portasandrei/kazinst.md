@@ -10,7 +10,7 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\WithFileUploads;
 
-#[Title('Categorii')]
+#[Title('Categories')]
 class Categories extends AdminComponent
 {
     use WithFileUploads;
@@ -59,7 +59,7 @@ class Categories extends AdminComponent
     {
         $cat = $this->form->save();
         $this->editing = $cat->id;
-        $this->toast('Categoria a fost salvată.');
+        $this->toast(__('Category saved.'));
     }
 
     public function delete(): void
@@ -69,14 +69,14 @@ class Categories extends AdminComponent
             return;
         }
         if ($cat->children()->exists() || DB::table('category_product')->where('category_id', $cat->id)->exists()) {
-            $this->toast('Categoria are subcategorii sau produse. Mutați-le înainte de ștergere.', 'error');
+            $this->toast(__('The category has subcategories or products. Move them before deleting.'), 'error');
 
             return;
         }
         $cat->delete();
         $this->create();
         $this->showForm = false;
-        $this->toast('Categoria a fost ștearsă.');
+        $this->toast(__('Category deleted.'));
     }
 
     public function render()

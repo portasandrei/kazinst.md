@@ -9,7 +9,7 @@ use App\Models\Product;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 
-#[Title('Produse')]
+#[Title('Products')]
 class Index extends AdminComponent
 {
     use WithTable;
@@ -57,7 +57,7 @@ class Index extends AdminComponent
         };
         Category::flushTree();
         $this->selected = [];
-        $this->toast('Acțiune aplicată pentru '.count($ids).' produse.');
+        $this->toast(__('Action applied to :count products.', ['count' => count($ids)]));
     }
 
     private function deleteMany(array $ids): void

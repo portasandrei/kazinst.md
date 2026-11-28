@@ -11,18 +11,18 @@ enum Role: string
     public function label(): string
     {
         return match ($this) {
-            self::Admin => 'Administrator',
-            self::Manager => 'Manager magazin',
-            self::Editor => 'Editor conținut',
+            self::Admin => __('Administrator'),
+            self::Manager => __('Shop manager'),
+            self::Editor => __('Content editor'),
         };
     }
 
     public function description(): string
     {
         return match ($this) {
-            self::Admin => 'Acces complet: utilizatori, setări, toate modulele.',
-            self::Manager => 'Produse, stocuri, prețuri, comenzi, lead-uri, mesaje, chat, slider.',
-            self::Editor => 'Pagini, meniuri, slider, SEO, texte produse, lead-uri, mesaje.',
+            self::Admin => __('Full access: users, settings, all modules.'),
+            self::Manager => __('Products, stock, prices, orders, leads, messages, chat, slider.'),
+            self::Editor => __('Pages, menus, slider, SEO, product texts, leads, messages.'),
         };
     }
 

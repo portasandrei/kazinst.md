@@ -9,7 +9,7 @@ use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 
-#[Title('Lead-uri')]
+#[Title('Leads')]
 class Leads extends AdminComponent
 {
     use WithTable;
@@ -49,14 +49,14 @@ class Leads extends AdminComponent
         abort_unless(isset($rules[$field]), 422);
         validator(['v' => $value ?: null], ['v' => $rules[$field]])->validate();
         Lead::findOrFail($id)->update([$field => $value ?: null]);
-        $this->toast('Lead actualizat.');
+        $this->toast(__('Lead updated.'));
     }
 
     public function saveNote(): void
     {
         $this->validate(['adminNote' => 'nullable|string|max:5000']);
         Lead::findOrFail($this->openId)->update(['admin_note' => $this->adminNote]);
-        $this->toast('Notă salvată.');
+        $this->toast(__('Note saved.'));
     }
 
     /** CSV export of the current filter (opens in Excel; UTF-8 BOM for diacritics). */
@@ -67,12 +67,12 @@ class Leads extends AdminComponent
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Data', 'Nume', 'Telefon', 'Tip', 'Mesaj', 'Produs', 'Sursă', 'Status', 'Responsabil']);
+            fputcsv($out, [__('Date'), __('Name'), __('Phone'), __('Type'), __('Message'), __('Product'), __('Source'), __('Status'), __('Assignee')]);
             foreach ($rows as $l) {
                 // Prefix formula-like values so spreadsheets do not execute them (CSV injection).
                 $safe = fn ($v) => preg_match('/^[=+\-@]/', (string) $v) ? "'".$v : $v;
-                fputcsv($out, array_map($safe, [$l->created_at->format('Y-m-d H:i'), $l->name, $l->phone, Lead::TYPES[$l->type] ?? $l->type,
-                    $l->message, $l->product?->getTranslation('name', 'ro'), $l->source, Lead::STATUSES[$l->status] ?? $l->status, $l->assignee?->name]));
+                fputcsv($out, array_map($safe, [$l->created_at->format('Y-m-d H:i'), $l->name, $l->phone, Lead::types()[$l->type] ?? $l->type,
+                    $l->message, $l->product?->getTranslation('name', 'ro'), $l->source, Lead::statuses()[$l->status] ?? $l->status, $l->assignee?->name]));
             }
             fclose($out);
         }, 'leads-'.now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);

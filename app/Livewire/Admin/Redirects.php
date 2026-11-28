@@ -8,7 +8,7 @@ use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 use Livewire\WithPagination;
 
-#[Title('Redirectări')]
+#[Title('Redirects')]
 class Redirects extends AdminComponent
 {
     use WithPagination;
@@ -32,7 +32,7 @@ class Redirects extends AdminComponent
         Redirect::create(['from' => $this->from, 'to' => $this->to, 'code' => $this->code]);
         Cache::forget('redirects');
         $this->reset('from', 'to');
-        $this->toast('Redirectare adăugată.');
+        $this->toast(__('Redirect added.'));
     }
 
     public function delete(int $id): void

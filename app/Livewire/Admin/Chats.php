@@ -6,7 +6,7 @@ use App\Models\ChatSession;
 use Livewire\Attributes\Title;
 use Livewire\WithPagination;
 
-#[Title('Conversații chat')]
+#[Title('Chat conversations')]
 class Chats extends AdminComponent
 {
     use WithPagination;

@@ -11,7 +11,7 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 
 /** Spreadsheet-style quick editor for prices and stock; every cell saves on change. */
-#[Title('Stocuri & prețuri')]
+#[Title('Stock & prices')]
 class Stock extends AdminComponent
 {
     use WithTable;
@@ -49,7 +49,7 @@ class Stock extends AdminComponent
             return;
         }
         if ($field === 'sale_price' && $value !== null && $product->regular_price !== null && (float) $value >= (float) $product->regular_price) {
-            $this->toast('Prețul redus trebuie să fie mai mic decât prețul regular.', 'error');
+            $this->toast(__('The sale price must be lower than the regular price.'), 'error');
 
             return;
         }
@@ -62,7 +62,7 @@ class Stock extends AdminComponent
             $product->{$field} = $value;
             $product->save();
         }
-        $this->toast('Salvat: '.$product->getTranslation('name', 'ro'));
+        $this->toast(__('Saved: :name', ['name' => $product->getTranslation('name', 'ro')]));
     }
 
     /** Raise/lower regular prices of the filtered products by a percentage. */
@@ -71,7 +71,7 @@ class Stock extends AdminComponent
         $this->authorizeAbility('products');
         $pct = (float) str_replace(',', '.', $this->bulkPercent);
         if ($pct === 0.0 || abs($pct) > 90) {
-            $this->toast('Introduceți un procent între -90 și 90.', 'error');
+            $this->toast(__('Enter a percentage between -90 and 90.'), 'error');
 
             return;
         }
@@ -87,7 +87,7 @@ class Stock extends AdminComponent
             }
         });
         $this->bulkPercent = '';
-        $this->toast("Prețuri actualizate pentru {$count} produse.");
+        $this->toast(__('Prices updated for :count products.', ['count' => $count]));
     }
 
     private function query()

@@ -9,11 +9,18 @@ use Illuminate\Support\Facades\Route;
 /*
 | Admin (Livewire). Abilities per role are defined in App\Enums\Role.
 */
-Route::get('admin/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('admin/login', [AuthController::class, 'login'])->middleware('throttle:8,1');
-Route::post('admin/logout', [AuthController::class, 'logout'])->name('logout');
+Route::middleware('admin.locale')->group(function () {
+    Route::get('admin/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('admin/login', [AuthController::class, 'login'])->middleware('throttle:8,1');
+    Route::post('admin/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('admin/forgot-password', [AuthController::class, 'showForgot'])->middleware('guest')->name('password.request');
+    Route::post('admin/forgot-password', [AuthController::class, 'sendResetLink'])->middleware(['guest', 'throttle:5,1'])->name('password.email');
+    Route::get('admin/reset-password/{token}', [AuthController::class, 'showReset'])->middleware('guest')->name('password.reset');
+    Route::post('admin/reset-password', [AuthController::class, 'resetPassword'])->middleware(['guest', 'throttle:5,1'])->name('password.update');
+    Route::post('admin/language/{locale}', [AuthController::class, 'setLocale'])->middleware('throttle:30,1')->name('admin.locale');
+});
 
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'ability:dashboard'])->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.locale', 'ability:dashboard'])->group(function () {
     Route::get('/', Admin\Dashboard::class)->name('dashboard');
 
     Route::middleware('ability:products.content')->group(function () {

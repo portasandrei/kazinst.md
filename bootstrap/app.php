@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureAbility;
 use App\Http\Middleware\HandleRedirects;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetAdminLocale;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -19,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'locale' => SetLocale::class,
             'ability' => EnsureAbility::class,
+            'admin.locale' => SetAdminLocale::class,
         ]);
         $middleware->web(append: [HandleRedirects::class, SecurityHeaders::class]);
         $middleware->redirectGuestsTo(fn () => route('login'));

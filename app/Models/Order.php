@@ -12,9 +12,15 @@ class Order extends Model
     protected $casts = ['total' => 'decimal:2', 'admin_mailed_at' => 'datetime', 'customer_mailed_at' => 'datetime'];
 
     public const STATUSES = [
-        'new' => 'Nouă', 'confirmed' => 'Confirmată', 'shipped' => 'Expediată',
-        'completed' => 'Finalizată', 'cancelled' => 'Anulată',
+        'new' => 'New', 'confirmed' => 'Confirmed', 'shipped' => 'Shipped',
+        'completed' => 'Completed', 'cancelled' => 'Cancelled',
     ];
+
+    /** Status labels in the admin language. */
+    public static function statuses(): array
+    {
+        return array_map(fn (string $label) => __($label), self::STATUSES);
+    }
 
     public function items(): HasMany
     {

@@ -17,7 +17,7 @@ class Page extends Model
 
     public const TYPE_POST = 'post';
 
-    public const TYPES = [self::TYPE_PAGE => 'Pagină', self::TYPE_POST => 'Articol (blog)'];
+    public const TYPES = [self::TYPE_PAGE => 'Page', self::TYPE_POST => 'Article (blog)'];
 
     public array $translatable = ['title', 'excerpt', 'content', 'seo_title', 'seo_description'];
 
@@ -26,6 +26,12 @@ class Page extends Model
     protected $attributes = ['type' => self::TYPE_PAGE];
 
     protected $casts = ['is_home' => 'boolean', 'show_in_menu' => 'boolean', 'seo_noindex' => 'boolean', 'published_at' => 'datetime'];
+
+    /** Type labels in the admin language. */
+    public static function types(): array
+    {
+        return array_map(fn (string $label) => __($label), self::TYPES);
+    }
 
     public function editor(): BelongsTo
     {

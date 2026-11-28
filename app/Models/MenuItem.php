@@ -15,7 +15,13 @@ class MenuItem extends Model
 
     protected $guarded = ['id'];
 
-    public const LOCATIONS = ['main' => 'Meniu principal', 'footer' => 'Subsol (footer)'];
+    public const LOCATIONS = ['main' => 'Main menu', 'footer' => 'Footer'];
+
+    /** Location labels in the admin language. */
+    public static function locations(): array
+    {
+        return array_map(fn (string $label) => __($label), self::LOCATIONS);
+    }
 
     /** Sub-items, set by tree(). */
     public Collection $children;

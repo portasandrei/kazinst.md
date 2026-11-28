@@ -9,7 +9,7 @@ use App\Models\Product;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Title;
 
-#[Title('Panou')]
+#[Title('Dashboard')]
 class Dashboard extends AdminComponent
 {
     protected string $ability = 'dashboard';

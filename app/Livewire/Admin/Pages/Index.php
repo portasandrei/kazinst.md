@@ -7,7 +7,7 @@ use App\Livewire\Admin\Concerns\WithTable;
 use App\Models\Page;
 use Livewire\Attributes\Title;
 
-#[Title('Pagini')]
+#[Title('Pages')]
 class Index extends AdminComponent
 {
     use WithTable;
@@ -23,12 +23,12 @@ class Index extends AdminComponent
     {
         $page = Page::findOrFail($id);
         if ($page->is_home) {
-            $this->toast('Pagina principală nu poate fi ștearsă.', 'error');
+            $this->toast(__('The home page cannot be deleted.'), 'error');
 
             return;
         }
         $page->delete();
-        $this->toast('Pagina a fost ștearsă.');
+        $this->toast(__('Page deleted.'));
     }
 
     public function render()

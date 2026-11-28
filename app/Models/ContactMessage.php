@@ -9,11 +9,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** A message sent through the contact form on /contacte. */
 class ContactMessage extends Model
 {
-    public const STATUSES = ['new' => 'Nou', 'read' => 'Citit', 'replied' => 'Răspuns', 'spam' => 'Spam'];
+    public const STATUSES = ['new' => 'New', 'read' => 'Read', 'replied' => 'Replied', 'spam' => 'Spam'];
 
     protected $guarded = ['id'];
 
     protected $casts = ['mailed_at' => 'datetime', 'read_at' => 'datetime'];
+
+    /** Status labels in the admin language. */
+    public static function statuses(): array
+    {
+        return array_map(fn (string $label) => __($label), self::STATUSES);
+    }
 
     public function reader(): BelongsTo
     {

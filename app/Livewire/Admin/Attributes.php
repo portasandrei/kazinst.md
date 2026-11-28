@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 
-#[Title('Atribute')]
+#[Title('Attributes')]
 class Attributes extends AdminComponent
 {
     protected string $ability = 'attributes';
@@ -40,7 +40,7 @@ class Attributes extends AdminComponent
         $attr = Attribute::create(['slug' => Attribute::where('slug', $slug)->exists() ? $slug.'_'.Str::random(3) : $slug,
             'name' => array_filter($this->attrName), 'is_filterable' => $this->isFilterable]);
         $this->select($attr->id);
-        $this->toast('Atribut creat.');
+        $this->toast(__('Attribute created.'));
     }
 
     public function saveAttribute(): void
@@ -51,7 +51,7 @@ class Attributes extends AdminComponent
         foreach ($this->values as $id => $tr) {
             AttributeValue::where('attribute_id', $attr->id)->whereKey($id)->first()?->update(['value' => array_filter(array_map('trim', $tr))]);
         }
-        $this->toast('Atribut salvat.');
+        $this->toast(__('Attribute saved.'));
     }
 
     public function addValue(): void

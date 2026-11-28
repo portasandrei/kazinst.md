@@ -1,25 +1,25 @@
 @php
     $user = auth()->user();
     $nav = [
-        ['Panou', 'admin.dashboard', 'chart', 'dashboard'],
+        [__('Dashboard'), 'admin.dashboard', 'chart', 'dashboard'],
         ['Magazin', null, null, null],
-        ['Produse', 'admin.products', 'box', 'products.content'],
-        ['Stocuri & prețuri', 'admin.stock', 'layers', 'stock'],
-        ['Categorii', 'admin.categories', 'tag', 'categories'],
-        ['Atribute', 'admin.attributes', 'filter', 'attributes'],
-        ['Comenzi', 'admin.orders', 'receipt', 'orders'],
-        ['Clienți', null, null, null],
+        [__('Products'), 'admin.products', 'box', 'products.content'],
+        [__('Stock & prices'), 'admin.stock', 'layers', 'stock'],
+        [__('Categories'), 'admin.categories', 'tag', 'categories'],
+        [__('Attributes'), 'admin.attributes', 'filter', 'attributes'],
+        [__('Orders'), 'admin.orders', 'receipt', 'orders'],
+        [__('Customers'), null, null, null],
         ['Lead-uri', 'admin.leads', 'inbox', 'leads'],
-        ['Mesaje contact', 'admin.messages', 'mail', 'messages'],
-        ['Conversații chat', 'admin.chats', 'chat', 'chats'],
-        ['Conținut', null, null, null],
-        ['Pagini', 'admin.pages', 'file', 'pages'],
-        ['Meniuri', 'admin.menus', 'menu', 'menus'],
-        ['Slider', 'admin.slides', 'image', 'slides'],
+        [__('Contact messages'), 'admin.messages', 'mail', 'messages'],
+        [__('Chat conversations'), 'admin.chats', 'chat', 'chats'],
+        [__('Content'), null, null, null],
+        [__('Pages'), 'admin.pages', 'file', 'pages'],
+        [__('Menus'), 'admin.menus', 'menu', 'menus'],
+        [__('Slider'), 'admin.slides', 'image', 'slides'],
         ['Sistem', null, null, null],
-        ['Utilizatori', 'admin.users', 'users', 'admin'],
-        ['Redirectări', 'admin.redirects', 'link', 'admin'],
-        ['Setări', 'admin.settings', 'settings', 'admin'],
+        [__('Users'), 'admin.users', 'users', 'admin'],
+        [__('Redirects'), 'admin.redirects', 'link', 'admin'],
+        [__('Settings'), 'admin.settings', 'settings', 'admin'],
     ];
     $newLeads = $user->hasAbility('leads') ? \App\Models\Lead::where('status', 'new')->count() : 0;
     $newOrders = $user->hasAbility('orders') ? \App\Models\Order::where('status', 'new')->count() : 0;
@@ -34,12 +34,12 @@
     $visible = array_values(array_filter($visible, fn ($it, $i) => $it[1] !== null || (isset($visible[$i + 1]) && $visible[$i + 1][1] !== null), ARRAY_FILTER_USE_BOTH));
 @endphp
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title>{{ $title ?? 'Admin' }} · Kazinst</title>
+    <title>{{ __($title ?? 'Admin') }} · Kazinst</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
     @livewireStyles
@@ -70,14 +70,24 @@
             @endforeach
         </nav>
         <div class="border-t border-white/10 p-3">
-            <a href="{{ url('/') }}" target="_blank" rel="noopener" class="adm-nav"><x-icon name="external" class="size-[1.1rem]" /> Vezi site-ul</a>
+            <a href="{{ url('/') }}" target="_blank" rel="noopener" class="adm-nav"><x-icon name="external" class="size-[1.1rem]" /> {{ __('View site') }}</a>
+            {{-- Admin language: saved on the user. --}}
+            <div class="mt-1 flex items-center gap-2 px-3 py-1.5" role="group" aria-label="{{ __('Admin language') }}">
+                <x-icon name="globe" class="size-[1.1rem] text-ink-400" />
+                @foreach (\App\Models\User::ADMIN_LOCALES as $code => $name)
+                    <form method="POST" action="{{ route('admin.locale', $code) }}">@csrf
+                        <button lang="{{ $code }}" title="{{ $name }}" @if (app()->getLocale() === $code) aria-current="true" @endif
+                                @class(['rounded-md px-2 py-1 text-xs font-semibold uppercase transition', 'bg-white/15 text-white' => app()->getLocale() === $code, 'text-ink-400 hover:bg-white/10 hover:text-white' => app()->getLocale() !== $code])>{{ $code }}</button>
+                    </form>
+                @endforeach
+            </div>
             <div class="mt-2 flex items-center gap-3 rounded-lg px-3 py-2">
                 <span class="grid size-8 place-items-center rounded-full bg-white/10 text-xs font-semibold text-white">{{ $user->initials() }}</span>
                 <div class="min-w-0 flex-1 leading-tight">
                     <p class="truncate text-sm font-medium text-white">{{ $user->name }}</p>
-                    <p class="truncate text-xs text-ink-400">{{ $user->role->label() }}</p>
+                    <p class="truncate text-xs text-ink-400">{{ $user->is_super_admin ? __('Super admin') : $user->role->label() }}</p>
                 </div>
-                <form method="POST" action="{{ route('logout') }}">@csrf<button class="grid size-8 place-items-center rounded-lg text-ink-400 hover:bg-white/10 hover:text-white" title="Ieșire"><x-icon name="logout" class="size-4" /></button></form>
+                <form method="POST" action="{{ route('logout') }}">@csrf<button class="grid size-8 place-items-center rounded-lg text-ink-400 hover:bg-white/10 hover:text-white" title="{{ __('Sign out') }}"><x-icon name="logout" class="size-4" /></button></form>
             </div>
         </div>
     </aside>
