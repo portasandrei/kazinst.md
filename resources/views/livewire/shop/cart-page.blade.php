@@ -26,14 +26,14 @@
                                 <a href="{{ $p->url() }}" class="line-clamp-2 text-sm font-medium hover:text-ember-700">{{ $p->name }}</a>
                                 <p class="mt-0.5 text-xs text-ink-500 tabular-nums">{{ format_price($p->price) }} × {{ $line['qty'] }}</p>
                             </div>
-                            <div class="flex items-center justify-between gap-4">
-                                <div class="flex h-9 items-center rounded-full ring-1 ring-ink-200">
+                            <div class="flex items-center gap-3 sm:gap-4">
+                                <div class="flex h-10 shrink-0 items-center rounded-full ring-1 ring-ink-200 sm:h-9">
                                     <button type="button" wire:click="setQty({{ $p->id }}, {{ $line['qty'] - 1 }})" class="grid size-9 place-items-center text-ink-600" aria-label="−"><x-icon name="minus" class="size-3.5" /></button>
                                     <span class="w-7 text-center text-sm font-semibold tabular-nums">{{ $line['qty'] }}</span>
                                     <button type="button" wire:click="setQty({{ $p->id }}, {{ $line['qty'] + 1 }})" class="grid size-9 place-items-center text-ink-600" aria-label="+"><x-icon name="plus" class="size-3.5" /></button>
                                 </div>
-                                <span class="w-24 text-right font-semibold tabular-nums">{{ format_price($line['total']) }}</span>
-                                <button type="button" wire:click="remove({{ $p->id }})" class="grid size-9 place-items-center rounded-full text-ink-400 hover:bg-rust-50 hover:text-rust-600" aria-label="{{ __('shop.remove') }}"><x-icon name="trash" class="size-4" /></button>
+                                <span class="ml-auto whitespace-nowrap text-right font-semibold tabular-nums sm:w-28">{{ format_price($line['total']) }}</span>
+                                <button type="button" wire:click="remove({{ $p->id }})" class="-mr-2 grid size-10 shrink-0 place-items-center sm:mr-0 sm:size-9 rounded-full text-ink-400 hover:bg-rust-50 hover:text-rust-600" aria-label="{{ __('shop.remove') }}"><x-icon name="trash" class="size-4" /></button>
                             </div>
                         </div>
                     </li>

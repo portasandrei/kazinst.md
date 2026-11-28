@@ -245,7 +245,7 @@
             </a>
             <p class="mt-4 max-w-xs text-sm leading-relaxed">{{ __('shop.footer_about') }}</p>
             <div class="mt-5 flex gap-2">
-                @foreach ([['facebook_url', 'facebook', 'Facebook'], ['instagram_url', 'instagram', 'Instagram'], ['telegram_url', 'send', 'Telegram']] as [$key, $icon, $label])
+                @foreach ([['facebook_url', 'facebook', 'Facebook'], ['instagram_url', 'instagram', 'Instagram'], ['telegram_url', 'telegram', 'Telegram']] as [$key, $icon, $label])
                     @if ($url = setting($key))
                         <a href="{{ $url }}" target="_blank" rel="noopener" class="grid size-9 place-items-center rounded-full bg-white/10 text-white transition hover:bg-ember-500" aria-label="{{ $label }}"><x-icon :name="$icon" class="size-4" /></a>
                     @endif
@@ -254,36 +254,36 @@
         </div>
         <div>
             <h2 class="font-sans text-sm font-semibold tracking-normal text-white" style="font-family: var(--font-sans)">{{ __('shop.catalog') }}</h2>
-            <ul class="mt-4 space-y-2 text-sm">
+            <ul class="mt-3 text-sm sm:mt-4 sm:space-y-2">
                 @foreach ($roots->take(8) as $root)
-                    <li><a href="{{ $root->url() }}" class="hover:text-white">{{ $root->name }}</a></li>
+                    <li><a href="{{ $root->url() }}" class="block py-2 hover:text-white sm:inline sm:py-0">{{ $root->name }}</a></li>
                 @endforeach
             </ul>
         </div>
         <div>
             <h2 class="text-sm font-semibold text-white" style="font-family: var(--font-sans); letter-spacing: 0">Kazinst</h2>
-            <ul class="mt-4 space-y-2 text-sm">
+            <ul class="mt-3 text-sm sm:mt-4 sm:space-y-2">
                 @foreach (\App\Models\MenuItem::for('main')->whereNull('parent_id')->concat(\App\Models\MenuItem::for('footer'))->unique('url') as $item)
-                    <li><a href="{{ $item->href() }}" class="hover:text-white">{{ $item->label }}</a></li>
+                    <li><a href="{{ $item->href() }}" class="block py-2 hover:text-white sm:inline sm:py-0">{{ $item->label }}</a></li>
                 @endforeach
             </ul>
         </div>
         <div>
             <h2 class="text-sm font-semibold text-white" style="font-family: var(--font-sans); letter-spacing: 0">{{ __('shop.contacts') }}</h2>
-            <ul class="mt-4 space-y-3 text-sm">
+            <ul class="mt-3 space-y-1 text-sm sm:mt-4 sm:space-y-3">
                 @foreach (array_filter([setting('phone_main'), setting('phone_mobile'), setting('phone_service')]) as $ph)
-                    <li><a href="{{ tel_href($ph) }}" class="flex items-center gap-2 font-medium text-white tabular-nums hover:text-ember-300"><x-icon name="phone" class="size-4 text-ember-400" />{{ $ph }}</a></li>
+                    <li><a href="{{ tel_href($ph) }}" class="flex items-center gap-2 py-1.5 font-medium text-white tabular-nums hover:text-ember-300 sm:py-0"><x-icon name="phone" class="size-4 text-ember-400" />{{ $ph }}</a></li>
                 @endforeach
-                <li class="flex items-start gap-2"><x-icon name="mail" class="mt-0.5 size-4 shrink-0 text-ember-400" /><a href="mailto:{{ setting('email') }}" class="hover:text-white">{{ setting('email') }}</a></li>
-                <li class="flex items-start gap-2"><x-icon name="pin" class="mt-0.5 size-4 shrink-0 text-ember-400" />{{ setting_localized('address') }}</li>
-                <li class="flex items-start gap-2"><x-icon name="clock" class="mt-0.5 size-4 shrink-0 text-ember-400" />{{ setting_localized('working_hours') }}</li>
+                <li><a href="mailto:{{ setting('email') }}" class="flex items-start gap-2 py-1.5 hover:text-white sm:py-0"><x-icon name="mail" class="mt-0.5 size-4 shrink-0 text-ember-400" />{{ setting('email') }}</a></li>
+                <li class="flex items-start gap-2 py-1.5 sm:py-0"><x-icon name="pin" class="mt-0.5 size-4 shrink-0 text-ember-400" />{{ setting_localized('address') }}</li>
+                <li class="flex items-start gap-2 py-1.5 sm:py-0"><x-icon name="clock" class="mt-0.5 size-4 shrink-0 text-ember-400" />{{ setting_localized('working_hours') }}</li>
             </ul>
         </div>
     </div>
     <div class="border-t border-white/10">
-        <div class="container-x flex flex-col gap-2 py-5 text-xs text-ink-500 sm:flex-row sm:justify-between">
-            <span>© {{ date('Y') }} {{ $siteName }}. Chișinău, Moldova.</span>
-            <a href="{{ localized_url('privacy-policy') }}" class="hover:text-ink-300">Privacy</a>
+        <div class="container-x flex flex-col gap-2 pb-24 pt-5 text-xs text-ink-500 sm:flex-row sm:justify-between sm:pb-5">
+            <span>© {{ date('Y') }} {{ $siteName }}. {{ __('shop.city_name') }}, {{ __('shop.country') }}.</span>
+            <a href="{{ localized_url('privacy-policy') }}" class="-my-2 py-2 hover:text-ink-300">{{ __('shop.privacy') }}</a>
         </div>
     </div>
 </footer>

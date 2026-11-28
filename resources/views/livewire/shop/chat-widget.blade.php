@@ -1,9 +1,11 @@
-<div x-data="{ open: @entangle('open'), pending: '' }" @open-chat.window="open = true" class="fixed bottom-4 right-4 z-[45] sm:bottom-6 sm:right-6">
+<div x-data="{ open: @entangle('open'), pending: '', typing: false }" @open-chat.window="open = true"
+     {{-- On phones the launcher hides while the visitor types in a page form, so it never covers a field. --}}
+     @focusin.window="typing = window.innerWidth < 640 && ! $el.contains($event.target) && $event.target.matches('input:not([type=checkbox]):not([type=radio]), textarea, select')" @focusout.window="typing = false" class="fixed bottom-4 right-4 z-[45] sm:bottom-6 sm:right-6">
     @if ($enabled)
         {{-- Launcher --}}
         <button type="button" @click="open = !open" :aria-expanded="open" aria-controls="kz-chat" aria-label="{{ __('shop.chat_title') }}"
                 class="group flex h-14 items-center gap-2 rounded-full bg-ink-950 px-3.5 text-white sm:pl-4 sm:pr-5 shadow-[var(--shadow-pop)] transition hover:bg-ink-900 active:scale-95"
-                x-show="!open" x-transition.opacity>
+                x-show="!open && !typing" x-transition.opacity>
             <span class="relative grid size-7 place-items-center rounded-full bg-ember-500"><x-icon name="chat" class="size-4" />
                 <span class="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-moss-600 ring-2 ring-ink-950"></span></span>
             <span class="hidden text-sm font-semibold sm:inline">{{ __('shop.chat_title') }}</span>

@@ -32,7 +32,7 @@
             <section class="mt-14 border-t border-ink-100 pt-10" aria-labelledby="related-posts">
                 <div class="flex items-end justify-between gap-4">
                     <h2 id="related-posts" class="text-2xl font-semibold text-ink-950">{{ __('shop.related_posts') }}</h2>
-                    <a href="{{ localized_url('blog') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-ember-700">{{ __('shop.all_posts') }} <x-icon name="arrow-right" class="size-4" /></a>
+                    <a href="{{ localized_url('blog') }}" class="-my-2 inline-flex items-center gap-1.5 py-2.5 text-sm font-semibold text-ember-700">{{ __('shop.all_posts') }} <x-icon name="arrow-right" class="size-4" /></a>
                 </div>
                 <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($related as $post)

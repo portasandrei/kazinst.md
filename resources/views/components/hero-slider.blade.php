@@ -46,7 +46,7 @@
         </button>
         <div class="absolute inset-x-0 bottom-3 flex justify-center gap-2">
             @foreach ($slides as $i => $slide)
-                <button type="button" @click="go({{ $i }})" class="h-1.5 rounded-full transition-all" :class="index === {{ $i }} ? 'w-7 bg-ember-500' : 'w-3 bg-white/70 hover:bg-white'" aria-label="{{ __('shop.slider_go', ['n' => $i + 1]) }}" :aria-current="index === {{ $i }}"></button>
+                <button type="button" @click="go({{ $i }})" class="group grid h-8 place-items-center px-1" aria-label="{{ __('shop.slider_go', ['n' => $i + 1]) }}" :aria-current="index === {{ $i }}"><span class="block h-1.5 rounded-full transition-all" :class="index === {{ $i }} ? 'w-7 bg-ember-500' : 'w-3 bg-white/70 group-hover:bg-white'"></span></button>
             @endforeach
         </div>
     @endif

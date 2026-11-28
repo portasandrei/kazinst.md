@@ -2,7 +2,12 @@
     $phones = array_values(array_unique(array_filter([setting('phone_main'), setting('phone_mobile'), setting('phone_service')])));
     $address = setting_localized('address');
     $hours = setting_localized('working_hours');
-    $socials = array_filter(['Facebook' => setting('facebook_url'), 'Instagram' => setting('instagram_url'), 'Telegram' => setting('telegram_url')]);
+    // label => [url, icon, brand colour]
+    $socials = array_filter([
+        'Facebook' => [setting('facebook_url'), 'facebook', '#1877f2'],
+        'Instagram' => [setting('instagram_url'), 'instagram', '#e1306c'],
+        'Telegram' => [setting('telegram_url'), 'telegram', '#229ed9'],
+    ], fn ($s) => filled($s[0]));
 @endphp
 <x-layouts.shop :title="$page->metaTitle()" :description="$page->metaDescription()" :canonical="$page->url()"
     :alternates="collect(config('shop.locales'))->mapWithKeys(fn ($l) => [$l => $page->url($l)])->all()" :noindex="$page->seo_noindex">
@@ -54,10 +59,17 @@
                         </div>
                     @endif
                     @if ($socials)
-                        <div class="flex flex-wrap gap-2 border-t border-ink-100 pt-4">
-                            @foreach ($socials as $label => $url)
-                                <a href="{{ $url }}" target="_blank" rel="noopener" class="chip bg-ink-50 px-3 py-1.5 text-ink-700 ring-1 ring-ink-200 hover:ring-ember-400">{{ $label }}</a>
-                            @endforeach
+                        <div class="border-t border-ink-100 pt-4">
+                            <h2 class="text-sm font-semibold text-ink-950">{{ __('shop.contact_social') }}</h2>
+                            <ul class="mt-3 flex flex-wrap gap-3">
+                                @foreach ($socials as $label => [$url, $icon, $color])
+                                    <li>
+                                        <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ $label }}" title="{{ $label }}"
+                                           class="grid size-12 place-items-center rounded-full text-white shadow-sm transition hover:scale-105 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2"
+                                           style="background-color: {{ $color }}; outline-color: {{ $color }}"><x-icon :name="$icon" class="size-6" /></a>
+                                    </li>
+                                @endforeach
+                            </ul>
                         </div>
                     @endif
                 </div>

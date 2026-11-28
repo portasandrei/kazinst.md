@@ -7,7 +7,7 @@
                 @if ($subtitle)<p class="mt-1 text-sm text-ink-600">{{ $subtitle }}</p>@endif
             </div>
             @if ($href)
-                <a href="{{ $href }}" class="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-ember-700 hover:text-ember-800">
+                <a href="{{ $href }}" class="-my-2 inline-flex shrink-0 items-center gap-1 py-2.5 text-sm font-semibold text-ember-700 hover:text-ember-800">
                     {{ __('shop.view_all') }} <x-icon name="arrow-right" class="size-4" />
                 </a>
             @endif

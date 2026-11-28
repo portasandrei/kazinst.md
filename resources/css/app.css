@@ -177,3 +177,10 @@
 .animate-rise {
     animation: rise 0.5s var(--ease-out-quart) both;
 }
+
+/* Phones: form controls at 16px so iOS Safari does not zoom in on focus (unlayered: wins over text-sm). */
+@media (max-width: 639px) {
+    input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea {
+        font-size: 16px;
+    }
+}
