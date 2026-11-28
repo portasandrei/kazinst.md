@@ -24,7 +24,8 @@
     $newLeads = $user->hasAbility('leads') ? \App\Models\Lead::where('status', 'new')->count() : 0;
     $newOrders = $user->hasAbility('orders') ? \App\Models\Order::where('status', 'new')->count() : 0;
     $newMessages = $user->hasAbility('messages') ? \App\Models\ContactMessage::where('status', 'new')->count() : 0;
-    $badges = ['admin.leads' => $newLeads, 'admin.orders' => $newOrders, 'admin.messages' => $newMessages];
+    $newChats = $user->hasAbility('chats') ? \App\Models\ChatSession::where('message_count', '>', 0)->unread()->count() : 0;
+    $badges = ['admin.leads' => $newLeads, 'admin.orders' => $newOrders, 'admin.messages' => $newMessages, 'admin.chats' => $newChats];
     // Hide group headings that have no visible item.
     $visible = [];
     foreach ($nav as $i => $item) {

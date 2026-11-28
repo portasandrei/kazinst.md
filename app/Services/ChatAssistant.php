@@ -29,7 +29,8 @@ class ChatAssistant
 
         $messages = [['role' => 'system', 'content' => $this->systemPrompt($session->locale)]];
         foreach ($session->messages()->latest('id')->limit(16)->get()->reverse() as $m) {
-            $messages[] = ['role' => $m->role, 'content' => $m->content];
+            // Operator replies are part of the shop's side of the conversation.
+            $messages[] = ['role' => $m->role === 'user' ? 'user' : 'assistant', 'content' => $m->content];
         }
         $messages[] = ['role' => 'user', 'content' => $userText];
 

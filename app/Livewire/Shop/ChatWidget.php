@@ -6,6 +6,7 @@ use App\Livewire\Concerns\WithLocale;
 use App\Models\ChatMessage;
 use App\Models\ChatSession;
 use App\Models\Product;
+use App\Rules\Phone;
 use App\Services\ChatAssistant;
 use App\Services\LeadService;
 use Illuminate\Support\Facades\RateLimiter;
@@ -36,12 +37,63 @@ class ChatWidget extends Component
 
     public bool $leadSent = false;
 
+    /** Intro step: the visitor's name and phone, asked before the first message (can be skipped). */
+    public string $introName = '';
+
+    public string $introPhone = '';
+
+    /** True once the visitor gave their details or skipped the intro step. */
+    public bool $introDone = false;
+
+    /** Number of messages already shown, to scroll when new ones (e.g. an operator reply) arrive. */
+    public int $seen = 0;
+
     public function mount(): void
     {
         $this->sessionId = session('chat_session_id');
         if ($this->sessionId && ! ChatSession::whereKey($this->sessionId)->exists()) {
             $this->sessionId = null;
         }
+        $this->introDone = (bool) session('chat_intro_done') || $this->sessionId !== null;
+    }
+
+    /** Saves the visitor's name and phone (both optional) and opens the conversation. */
+    public function saveIntro(): void
+    {
+        $this->validate([
+            'introName' => ['nullable', 'string', 'max:120'],
+            'introPhone' => ['nullable', 'string', 'max:30', new Phone],
+        ]);
+        $name = trim(strip_tags($this->introName));
+        $phone = trim($this->introPhone);
+        if ($name !== '' || $phone !== '') {
+            $this->chatSession()->update([
+                'visitor_name' => $name ?: null,
+                'visitor_phone' => $phone !== '' ? Phone::normalize($phone) : null,
+            ]);
+            // Pre-fill the call-back form in the chat.
+            $this->leadName = $name;
+            $this->leadPhone = $phone;
+        }
+        $this->finishIntro();
+    }
+
+    public function skipIntro(): void
+    {
+        $this->finishIntro();
+    }
+
+    private function finishIntro(): void
+    {
+        $this->introDone = true;
+        session(['chat_intro_done' => true]);
+        $this->resetValidation(['introName', 'introPhone']);
+    }
+
+    /** Called every few seconds while the chat is open: shows operator replies as they arrive. */
+    public function refreshMessages(): void
+    {
+        // Rendering re-reads the messages; the browser scrolls when the count grows.
     }
 
     private function chatSession(): ChatSession
@@ -71,6 +123,18 @@ class ChatWidget extends Component
         RateLimiter::hit($key, 600);
 
         $session = $this->chatSession();
+        $this->introDone = true;
+        session(['chat_intro_done' => true]);
+
+        // A person from the shop is answering: keep the message for them, the AI stays quiet.
+        if ($session->operator_active) {
+            $this->input = '';
+            ChatMessage::create(['chat_session_id' => $session->id, 'role' => 'user', 'content' => $text]);
+            $session->forceFill(['message_count' => $session->message_count + 1, 'last_visitor_at' => now()])->save();
+
+            return;
+        }
+
         if ($session->message_count >= config('shop.openai.max_messages_per_session')) {
             $this->form = ['type' => 'consultation', 'summary' => $text, 'product_id' => null];
 
@@ -81,7 +145,7 @@ class ChatWidget extends Component
 
         ChatMessage::create(['chat_session_id' => $session->id, 'role' => 'user', 'content' => $text]);
         ChatMessage::create(['chat_session_id' => $session->id, 'role' => 'assistant', 'content' => $reply['text'] ?: '…', 'products' => $reply['products'] ?: null]);
-        $session->increment('message_count', 2);
+        $session->forceFill(['message_count' => $session->message_count + 2, 'last_visitor_at' => now()])->save();
 
         if ($reply['form'] && ! $this->leadSent) {
             $this->form = $reply['form'];
@@ -121,6 +185,7 @@ class ChatWidget extends Component
     {
         session()->forget('chat_session_id');
         $this->sessionId = null;
+        $this->seen = 0;
         $this->form = null;
         $this->leadSent = false;
         $this->reset('input', 'leadName', 'leadPhone', 'leadMessage');
@@ -129,14 +194,26 @@ class ChatWidget extends Component
 
     public function render()
     {
-        $messages = $this->sessionId ? ChatMessage::where('chat_session_id', $this->sessionId)->orderBy('id')->get() : collect();
+        $session = $this->sessionId ? ChatSession::find($this->sessionId) : null;
+        $messages = $session ? ChatMessage::with('author:id,name')->where('chat_session_id', $session->id)->orderBy('id')->get() : collect();
         $ids = $messages->pluck('products')->filter()->flatten()->unique();
         $products = $ids->isNotEmpty() ? Product::with('categories')->whereIn('id', $ids)->get()->keyBy('id') : collect();
+
+        if ($messages->count() > $this->seen) {
+            $this->seen = $messages->count();
+            $this->dispatch('chat-scrolled');
+        }
+
+        $greeting = setting('chat_greeting_'.app()->getLocale(), __('shop.chat_greeting'));
+        if ($session?->visitor_name) {
+            $greeting = __('shop.chat_hello_name', ['name' => explode(' ', $session->visitor_name)[0]]).' '.$greeting;
+        }
 
         return view('livewire.shop.chat-widget', [
             'messages' => $messages,
             'products' => $products,
-            'greeting' => setting('chat_greeting_'.app()->getLocale(), __('shop.chat_greeting')),
+            'operatorActive' => (bool) $session?->operator_active,
+            'greeting' => $greeting,
             'enabled' => setting('chat_enabled', '1') === '1',
         ]);
     }

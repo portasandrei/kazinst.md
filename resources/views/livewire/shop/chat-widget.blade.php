@@ -1,4 +1,5 @@
 <div x-data="{ open: @entangle('open'), pending: '', typing: false, confirmRestart: false }" @open-chat.window="open = true"
+     x-init="setInterval(() => { if (open && !pending && $wire.sessionId && !document.hidden) $wire.refreshMessages() }, 5000)"
      {{-- On phones the launcher hides while the visitor types in a page form, so it never covers a field. --}}
      @focusin.window="typing = window.innerWidth < 640 && ! $el.contains($event.target) && $event.target.matches('input:not([type=checkbox]):not([type=radio]), textarea, select')" @focusout.window="typing = false" class="fixed bottom-4 right-4 z-[45] sm:bottom-6 sm:right-6">
     @if ($enabled)
@@ -32,7 +33,25 @@
                  x-init="$nextTick(() => $el.scrollTop = $el.scrollHeight)" x-effect="open; pending; $nextTick(() => $el.scrollTop = $el.scrollHeight)"
                  @chat-scrolled.window="$el.scrollTop = $el.scrollHeight" aria-live="polite">
                 <div class="max-w-[85%] rounded-2xl rounded-tl-md bg-white px-3.5 py-2.5 text-sm text-ink-800 ring-1 ring-ink-200/70">{{ $greeting }}</div>
-                @if ($messages->isEmpty())
+                @if ($operatorActive)
+                    <p class="flex items-center justify-center gap-1.5 text-center text-xs font-medium text-moss-700"><span class="size-1.5 rounded-full bg-moss-600"></span>{{ __('shop.chat_operator_active') }}</p>
+                @endif
+                @if (! $introDone && $messages->isEmpty())
+                    <form wire:submit="saveIntro" class="rounded-2xl bg-white p-4 ring-1 ring-ink-200/70" aria-labelledby="kz-intro-title">
+                        <p id="kz-intro-title" class="text-sm font-semibold text-ink-950">{{ __('shop.chat_intro_title') }}</p>
+                        <p class="mt-0.5 text-xs text-ink-500">{{ __('shop.chat_intro_sub') }}</p>
+                        <div class="mt-3 space-y-2">
+                            <input wire:model="introName" class="field py-2" placeholder="{{ __('shop.name') }}" autocomplete="name" aria-label="{{ __('shop.name') }}" maxlength="120">
+                            @error('introName')<p class="text-xs text-rust-600">{{ $message }}</p>@enderror
+                            <input wire:model="introPhone" type="tel" class="field py-2" placeholder="{{ __('shop.phone') }} +373 …" autocomplete="tel" aria-label="{{ __('shop.phone') }}" maxlength="30">
+                            @error('introPhone')<p class="text-xs text-rust-600">{{ $message }}</p>@enderror
+                        </div>
+                        <div class="mt-3 grid grid-cols-2 gap-2">
+                            <button type="button" wire:click="skipIntro" class="btn-ghost h-10">{{ __('shop.chat_intro_skip') }}</button>
+                            <button type="submit" class="btn-primary h-10" wire:loading.attr="disabled" wire:target="saveIntro">{{ __('shop.chat_intro_go') }}</button>
+                        </div>
+                    </form>
+                @elseif ($messages->isEmpty())
                     <div class="flex flex-wrap gap-1.5">
                         @foreach (chat_suggestions() as $s)
                             <button type="button" class="chip bg-white px-3 py-1.5 text-ink-700 ring-1 ring-ink-200 hover:ring-ember-400" @click="$wire.input = @js($s); pending = @js($s); $wire.send().then(() => pending = '')">{{ $s }}</button>
@@ -40,10 +59,14 @@
                     </div>
                 @endif
                 @foreach ($messages as $m)
-                    <div wire:key="m-{{ $m->id }}" @class(['flex', 'justify-end' => $m->role === 'user'])>
+                    <div wire:key="m-{{ $m->id }}" @class(['flex flex-col', 'items-end' => $m->role === 'user', 'items-start' => $m->role !== 'user'])>
+                        @if ($m->role === 'operator')
+                            <span class="mb-1 flex items-center gap-1 px-1 text-[0.7rem] font-semibold text-ember-700"><x-icon name="users" class="size-3" /> {{ $m->author ? explode(' ', $m->author->name)[0].' · ' : '' }}{{ __('shop.chat_operator') }}</span>
+                        @endif
                         <div @class(['max-w-[85%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-sm',
                             'rounded-tr-md bg-ink-900 text-white' => $m->role === 'user',
-                            'rounded-tl-md bg-white text-ink-800 ring-1 ring-ink-200/70' => $m->role !== 'user'])>{{ $m->content }}</div>
+                            'rounded-tl-md bg-ember-50 text-ink-900 ring-1 ring-ember-200' => $m->role === 'operator',
+                            'rounded-tl-md bg-white text-ink-800 ring-1 ring-ink-200/70' => $m->role === 'assistant'])>{{ $m->content }}</div>
                     </div>
                     @if ($m->products)
                         <div class="space-y-1.5">
