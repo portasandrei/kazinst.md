@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Contracts\Translator;
 use App\Services\Chat\OpenAiClient;
 use App\Services\Translation\GlossaryTranslator;
+use App\Services\Translation\MemoryTranslator;
 use App\Services\Translation\OpenAiTranslator;
 use App\Services\Translation\TranslationService;
 use Illuminate\Console\Command;
@@ -12,17 +13,19 @@ use Illuminate\Console\Command;
 /**
  * Fills missing Russian (or other) translations of the catalogue.
  *
- *   php artisan kazinst:translate                      # best engine available (OpenAI when OPENAI_API_KEY is set)
+ *   php artisan kazinst:translate                      # memory → OpenAI (when OPENAI_API_KEY is set) → glossary
+ *   php artisan kazinst:translate --engine=memory      # offline: reviewed texts from resources/translations/memory/{locale}.json
  *   php artisan kazinst:translate --engine=glossary    # offline: categories, filters, menus, product names
  *   php artisan kazinst:translate --only=products --dry-run
  *
- * Safe to re-run: edited translations are kept; glossary results are upgraded once OpenAI is available.
+ * Safe to re-run: edited translations are kept; a text one engine cannot translate falls through to the next,
+ * and glossary results are upgraded once a better engine can translate them.
  */
 class TranslateContent extends Command
 {
     protected $signature = 'kazinst:translate
         {--locale=ru : Target locale}
-        {--engine=auto : auto | openai | glossary}
+        {--engine=auto : auto | memory | openai | glossary}
         {--only= : Comma-separated targets: '.'categories,menus,attributes,values,pages,products}
         {--dry-run : Count what would be translated without saving}';
 
@@ -59,7 +62,7 @@ class TranslateContent extends Command
 
         $this->table(['Field', 'Translated', 'Left as Romanian'], collect($report)->map(fn ($r, $k) => [$k, $r['translated'], $r['skipped']])->values()->all());
         if (collect($report)->sum('skipped') > 0 && ! config('shop.openai.key')) {
-            $this->warn('Descriptions and texts the glossary cannot handle stay in Romanian. Add OPENAI_API_KEY and run this command again.');
+            $this->warn('Texts missing from the translation memory that the glossary cannot handle stay in Romanian. Add them to resources/translations/memory/'.$locale.'.json, or add OPENAI_API_KEY, and run this command again.');
         }
 
         return self::SUCCESS;
@@ -72,9 +75,10 @@ class TranslateContent extends Command
         $openAi = $key ? new OpenAiTranslator(new OpenAiClient($key, config('shop.openai.base_url'), config('shop.openai.model'), 120, 8000)) : null;
 
         return array_values(array_filter(match ($engine) {
+            'memory' => [new MemoryTranslator],
             'openai' => [$openAi],
             'glossary' => [new GlossaryTranslator],
-            default => [$openAi, new GlossaryTranslator],
+            default => [new MemoryTranslator, $openAi, new GlossaryTranslator],
         }));
     }
 }

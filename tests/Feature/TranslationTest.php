@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Contracts\ChatCompletionClient;
 use App\Contracts\Translator;
 use App\Services\Translation\GlossaryTranslator;
+use App\Services\Translation\MemoryTranslator;
 use App\Services\Translation\OpenAiTranslator;
 use App\Services\Translation\TranslationService;
 
@@ -68,6 +69,55 @@ class TranslationTest extends ShopTestCase
         $product->refresh();
         $this->assertSame('Труба медная 22 мм (AI)', $product->getTranslation('name', 'ru', false));
         $this->assertSame('<p>Медная труба</p>', $product->getTranslation('description', 'ru', false));
+    }
+
+    public function test_memory_translates_html_node_by_node_and_keeps_markup(): void
+    {
+        $memory = new MemoryTranslator(['ru' => ['Putere nominală' => 'Номинальная мощность', 'Tip  centrală' => 'Тип котла', '280 m2' => '280 м²']]);
+        $html = "<table>\n\t\t<tr><td>Putere nominală</td><td>2 x 28 (KW)</td></tr>\n<tr><td class=\"x\">Tip centrală</td><td>280 m2</td></tr></table>";
+
+        $this->assertSame(
+            ['a' => "<table>\n<tr><td>Номинальная мощность</td><td>2 x 28 (KW)</td></tr>\n<tr><td class=\"x\">Тип котла</td><td>280 м²</td></tr></table>"],
+            $memory->translate(['a' => $html], Translator::HTML),
+        );
+        // One unknown node keeps the whole text for the next engine; brands-only text and labels are not its job.
+        $this->assertSame([], $memory->translate(['b' => '<p>Putere nominală</p><p>Garanție</p>', 'c' => '<p>BERETTA</p>'], Translator::HTML));
+        $this->assertSame([], $memory->translate(['d' => 'Putere nominală'], Translator::LABEL));
+    }
+
+    public function test_engines_fall_through_and_rerun_is_a_no_op(): void
+    {
+        $known = $this->product(['description' => ['ro' => '<p>Țeavă de cupru</p>']]);
+        $unknown = $this->product(['description' => ['ro' => '<p>Robinet</p>']]);
+        $leftover = $this->product(['description' => ['ro' => '<p>Țeavă de cupru</p>', 'ru' => '<p>Teava veche din importul WordPress</p>']]);
+
+        $calls = 0;
+        $client = new class($calls) implements ChatCompletionClient
+        {
+            public function __construct(public int &$calls) {}
+
+            public function complete(array $messages, array $tools, array $options = []): ?array
+            {
+                $this->calls++;
+                $out = array_map(fn () => '<p>Кран (AI)</p>', json_decode($messages[1]['content'], true));
+
+                return ['choices' => [['message' => ['content' => json_encode($out, JSON_UNESCAPED_UNICODE)]]]];
+            }
+        };
+        $service = new TranslationService([new MemoryTranslator(['ru' => ['Țeavă de cupru' => 'Медная труба']]), new OpenAiTranslator($client), new GlossaryTranslator]);
+
+        $report = $service->fill('ru', ['products']);
+
+        $this->assertSame('<p>Медная труба</p>', $known->fresh()->getTranslation('description', 'ru', false));
+        $this->assertSame('<p>Кран (AI)</p>', $unknown->fresh()->getTranslation('description', 'ru', false));
+        $this->assertSame('<p>Медная труба</p>', $leftover->fresh()->getTranslation('description', 'ru', false));
+        $this->assertSame(3, $report['products.description']['translated']);
+        $this->assertSame(1, $calls);
+
+        // The memory outranks OpenAI, so nothing is sent again and nothing changes.
+        $again = $service->fill('ru', ['products']);
+        $this->assertSame(0, $again['products.description']['translated']);
+        $this->assertSame(1, $calls);
     }
 
     public function test_translate_command_runs_offline(): void

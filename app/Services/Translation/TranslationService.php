@@ -33,8 +33,11 @@ final class TranslationService
         'products' => [Product::class, ['name' => Translator::NAME, 'short_description' => Translator::HTML, 'description' => Translator::HTML]],
     ];
 
-    /** Higher wins: an AI translation replaces a glossary one on the next run. */
-    private const ENGINE_RANK = ['glossary' => 1, 'openai' => 2];
+    /** Higher wins: an AI translation replaces a glossary one; the reviewed memory replaces both. */
+    private const ENGINE_RANK = ['glossary' => 1, 'openai' => 2, 'memory' => 3];
+
+    /** Unicode script a real translation into the locale must contain. */
+    private const SCRIPTS = ['ru' => 'Cyrillic'];
 
     /** @param  list<Translator>  $engines  in order of preference */
     public function __construct(private readonly array $engines) {}
@@ -63,66 +66,106 @@ final class TranslationService
         return $report;
     }
 
-    /** @param  class-string<Model>  $class */
+    /**
+     * Each text goes to the engines in order of preference; what one engine cannot translate falls through
+     * to the next, but only to an engine that outranks the one that produced the current translation.
+     *
+     * @param  class-string<Model>  $class
+     */
     private function fillField(string $class, string $field, string $kind, string $locale, bool $dryRun, ?Closure $progress): array
     {
-        $engine = collect($this->engines)->first(fn (Translator $t) => $t->supports($kind));
+        $chain = array_values(array_filter($this->engines, fn (Translator $t) => $t->supports($kind)));
+        $best = $chain ? max(array_map(fn (Translator $t) => self::rank($t->engine()), $chain)) : 0;
         $stats = ['translated' => 0, 'skipped' => 0];
         $type = (new $class)->getMorphClass();
 
-        $class::query()->whereNotNull($field)->orderBy('id')->chunkById(200, function ($models) use ($engine, $field, $kind, $locale, $dryRun, $type, $progress, &$stats) {
+        $class::query()->whereNotNull($field)->orderBy('id')->chunkById(200, function ($models) use ($chain, $best, $field, $locale, $kind, $dryRun, $type, $progress, &$stats) {
             $log = DB::table('machine_translations')->where('translatable_type', $type)->where('field', $field)
                 ->where('locale', $locale)->whereIn('translatable_id', $models->modelKeys())->get()->keyBy('translatable_id');
 
-            $todo = [];
+            /** @var array<int|string, array{0: string, 1: int}> $pending id => [source, rank to beat] */
+            $pending = [];
             foreach ($models as $model) {
                 $source = trim((string) $model->getTranslation($field, config('shop.default_locale'), false));
                 if ($source === '') {
                     continue;
                 }
-                if (! $engine || ! $this->needsTranslation($model, $field, $locale, $source, $engine, $log->get($model->getKey()))) {
-                    $stats['skipped'] += $engine ? 0 : 1;
-
-                    continue;
+                $floor = $this->rankToBeat($model, $field, $locale, $source, $log->get($model->getKey()));
+                if ($floor !== null && $floor < $best) {
+                    $pending[$model->getKey()] = [$source, $floor];
+                } elseif ($floor === 0) {
+                    $stats['skipped']++; // no engine for this kind
                 }
-                $todo[$model->getKey()] = $source;
             }
-
-            if (! $todo) {
+            if (! $pending) {
                 return;
             }
-            $translations = $dryRun ? $todo : $engine->translate($todo, $kind, $locale);
-            $stats['skipped'] += count($todo) - count($translations);
+            $attempted = count($pending);
 
-            foreach ($translations as $id => $text) {
-                $stats['translated']++;
-                if ($dryRun) {
+            foreach ($chain as $engine) {
+                $rank = self::rank($engine->engine());
+                $batch = array_map(fn ($p) => $p[0], array_filter($pending, fn ($p) => $rank > $p[1]));
+                if (! $batch) {
                     continue;
                 }
-                $model = $models->firstWhere($models->first()->getKeyName(), $id);
-                $model->setTranslation($field, $locale, $text);
-                $model->timestamps = false;
-                $model->save();
-                $this->remember($type, (int) $id, $field, $locale, $engine->engine(), $todo[$id], $text);
+                if ($dryRun) {
+                    $stats['translated'] += count($batch);
+                    $pending = array_diff_key($pending, $batch);
+
+                    break;
+                }
+
+                foreach ($engine->translate($batch, $kind, $locale) as $id => $text) {
+                    if (trim($text) === $batch[$id]) {
+                        continue; // nothing to translate (a brand or code); saving it would only repeat on every run
+                    }
+                    $model = $models->firstWhere($models->first()->getKeyName(), $id);
+                    $model->setTranslation($field, $locale, $text);
+                    $model->timestamps = false;
+                    $model->save();
+                    $this->remember($type, (int) $id, $field, $locale, $engine->engine(), $batch[$id], $text);
+                    unset($pending[$id]);
+                    $stats['translated']++;
+                }
             }
-            $progress && $progress(count($todo));
+
+            // Only texts that are still untranslated count as "left"; an older machine translation that could not be upgraded stays.
+            $stats['skipped'] += count(array_filter($pending, fn ($p) => $p[1] === 0));
+            $progress && $progress($attempted);
         });
 
         return $stats;
     }
 
-    private function needsTranslation(Model $model, string $field, string $locale, string $source, Translator $engine, ?object $log): bool
+    /** Rank an engine must beat to (re)translate the field: 0 for missing or stale text, null when a person wrote it. */
+    private function rankToBeat(Model $model, string $field, string $locale, string $source, ?object $log): ?int
     {
         $current = trim((string) $model->getTranslation($field, $locale, false));
-        if ($current === '' || $current === $source) {
-            return true;
+        if ($current === '' || $current === $source || $this->isUntranslated($current, $locale)) {
+            return 0;
         }
         if (! $log || $log->output_hash !== sha1($current)) {
-            return false; // written or edited by a person
+            return null; // written or edited by a person
         }
 
-        return $log->source_hash !== sha1($source)
-            || (self::ENGINE_RANK[$engine->engine()] ?? 0) > (self::ENGINE_RANK[$log->engine] ?? 0);
+        return $log->source_hash !== sha1($source) ? 0 : self::rank($log->engine);
+    }
+
+    /**
+     * Text in a locale with its own script that has words but not one letter of that script
+     * is Romanian left behind by the WordPress import (often of a different product), not a translation.
+     */
+    private function isUntranslated(string $text, string $locale): bool
+    {
+        $script = self::SCRIPTS[$locale] ?? null;
+        $plain = strip_tags($text);
+
+        return $script !== null && ! preg_match('/\p{'.$script.'}/u', $plain) && preg_match('/\p{Ll}{3}/u', $plain) === 1;
+    }
+
+    private static function rank(string $engine): int
+    {
+        return self::ENGINE_RANK[$engine] ?? 0;
     }
 
     private function remember(string $type, int $id, string $field, string $locale, string $engine, string $source, string $output): void
