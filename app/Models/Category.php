@@ -15,6 +15,9 @@ class Category extends Model
 {
     use HasTranslations;
 
+    /** Product image shown when the category has none (set by tree(); never saved). */
+    public ?string $fallbackImage = null;
+
     public array $translatable = ['name', 'description', 'seo_title', 'seo_description'];
 
     protected $guarded = ['id'];
@@ -65,12 +68,15 @@ class Category extends Model
             return [
                 'rows' => $rows->map->getAttributes()->all(),
                 'counts' => self::distinctCounts($rows),
+                'fallbackImages' => self::fallbackImages($rows),
             ];
         });
         $all = self::hydrate($data['rows'])->keyBy('id');
         foreach ($all as $c) {
             $c->setRelation('children', $all->where('parent_id', $c->id)->values());
             $c->product_count = (int) ($data['counts'][$c->id] ?? 0);
+            // Categories without their own picture show their best-selling product (menus, tiles, /categorii).
+            $c->fallbackImage = $data['fallbackImages'][$c->id] ?? null;
         }
 
         return self::$memo = $all;
@@ -94,6 +100,29 @@ class Category extends Model
             });
 
         return array_map('count', $sets);
+    }
+
+    /** Own image, or the fallback picked in tree(). */
+    public function thumbnail(): ?string
+    {
+        return $this->image ?: $this->fallbackImage;
+    }
+
+    /** Image of the best-selling published product in each image-less category or its descendants. */
+    private static function fallbackImages(Collection $rows): array
+    {
+        $images = [];
+        foreach ($rows->whereNull('image') as $category) {
+            $ids = [$category->id];
+            for ($i = 0; $i < count($ids); $i++) {
+                array_push($ids, ...$rows->where('parent_id', $ids[$i])->pluck('id')->all());
+            }
+            $images[$category->id] = Product::published()->whereNotNull('image')
+                ->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $ids))
+                ->orderByDesc('total_sales')->orderByDesc('id')->value('image');
+        }
+
+        return array_filter($images);
     }
 
     public static function roots(): Collection
@@ -153,12 +182,12 @@ class Category extends Model
 
     public function metaTitle(): string
     {
-        return $this->seo_title ?: __('shop.cat_title', ['name' => $this->name, 'site' => setting('site_name', 'Kazinst')]);
+        return $this->ownTranslation('seo_title') ?: __('shop.cat_title', ['name' => $this->name, 'site' => setting('site_name', 'Kazinst')]);
     }
 
     public function metaDescription(): string
     {
-        return $this->seo_description ?: str(strip_tags((string) $this->description))->squish()->limit(158)->toString()
+        return $this->ownTranslation('seo_description') ?: str(strip_tags((string) $this->ownTranslation('description')))->squish()->limit(158)->toString()
             ?: __('shop.cat_meta', ['name' => $this->name]);
     }
 }

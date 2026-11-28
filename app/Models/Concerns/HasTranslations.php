@@ -30,4 +30,12 @@ trait HasTranslations
 
         return $this->setTranslatableAttribute($key, $value);
     }
+
+    /** Value in the current locale only, without falling back to Romanian (SEO fields must not leak another language). */
+    public function ownTranslation(string $key, ?string $locale = null): ?string
+    {
+        $value = trim((string) $this->getTranslation($key, $locale ?? app()->getLocale(), false));
+
+        return $value === '' ? null : $value;
+    }
 }

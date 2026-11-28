@@ -183,15 +183,15 @@ class Product extends Model
 
     public function metaTitle(): string
     {
-        return $this->seo_title ?: __('shop.product_title', ['name' => $this->name, 'price' => format_price($this->price), 'site' => setting('site_name', 'Kazinst')]);
+        return $this->ownTranslation('seo_title') ?: __('shop.product_title', ['name' => $this->name, 'price' => format_price($this->price), 'site' => setting('site_name', 'Kazinst')]);
     }
 
     public function metaDescription(): string
     {
-        if ($this->seo_description) {
-            return $this->seo_description;
+        if ($own = $this->ownTranslation('seo_description')) {
+            return $own;
         }
-        $text = str(strip_tags((string) ($this->short_description ?: $this->description)))->squish()->limit(150)->toString();
+        $text = str(strip_tags((string) ($this->ownTranslation('short_description') ?: $this->ownTranslation('description'))))->squish()->limit(150)->toString();
 
         return $text ?: __('shop.product_meta', ['name' => $this->name, 'price' => format_price($this->price)]);
     }

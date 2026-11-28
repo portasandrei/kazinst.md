@@ -133,7 +133,9 @@
     & ul { @apply my-3 list-disc space-y-1 pl-5 marker:text-ember-500; }
     & ol { @apply my-3 list-decimal space-y-1 pl-5; }
     & a { @apply font-medium text-ember-700 underline decoration-ember-300 underline-offset-2 hover:decoration-ember-600; }
-    & img { @apply my-4 rounded-xl; }
+    & img { @apply my-4 h-auto max-w-full rounded-xl; }
+    & figure { @apply my-6 grid grid-cols-2 items-center gap-6 sm:grid-cols-4; }
+    & figure img { @apply my-0 h-12 w-full rounded-none object-contain; }
     & table { @apply my-4 w-full text-sm; }
     & td, & th { @apply border-b border-ink-200 px-3 py-2 text-left align-top; }
     & strong { @apply font-semibold text-ink-950; }

@@ -28,11 +28,11 @@ class Page extends Model
 
     public function metaTitle(): string
     {
-        return $this->seo_title ?: $this->title.' | '.setting('site_name', 'Kazinst');
+        return $this->ownTranslation('seo_title') ?: $this->title.' | '.setting('site_name', 'Kazinst');
     }
 
     public function metaDescription(): string
     {
-        return $this->seo_description ?: str(strip_tags((string) ($this->excerpt ?: $this->content)))->squish()->limit(158)->toString();
+        return $this->ownTranslation('seo_description') ?: str(strip_tags((string) ($this->ownTranslation('excerpt') ?: $this->ownTranslation('content'))))->squish()->limit(158)->toString();
     }
 }

@@ -17,7 +17,7 @@
                      sizes="(min-width: 1024px) 62vw, 100vw"
                      alt="{{ $slide->image_alt ?: $slide->title }}" width="1200" height="696"
                      @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif decoding="async"
-                     class="aspect-[1200/696] size-full object-cover">
+                     class="aspect-[4/3] size-full object-cover sm:aspect-[1200/696]">
                 @if ($slide->title)
                     <div class="absolute inset-0 flex items-end bg-gradient-to-t from-black/70 via-black/20 to-transparent sm:items-center sm:bg-gradient-to-r sm:from-black/65 sm:via-black/25">
                         <div class="max-w-xl p-5 text-white sm:px-16 sm:py-10 lg:px-20">
@@ -38,10 +38,10 @@
     </div>
 
     @if ($slides->count() > 1)
-        <button type="button" @click="prev()" class="absolute left-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-ink-900 shadow-sm transition hover:bg-white sm:left-4" aria-label="{{ __('shop.slider_prev') }}">
+        <button type="button" @click="prev()" class="absolute left-2 top-1/2 hidden size-10 -translate-y-1/2 place-items-center rounded-full bg-white/85 sm:grid text-ink-900 shadow-sm transition hover:bg-white sm:left-4" aria-label="{{ __('shop.slider_prev') }}">
             <x-icon name="chevron-right" class="size-5 rotate-180" />
         </button>
-        <button type="button" @click="next()" class="absolute right-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-ink-900 shadow-sm transition hover:bg-white sm:right-4" aria-label="{{ __('shop.slider_next') }}">
+        <button type="button" @click="next()" class="absolute right-2 top-1/2 hidden size-10 -translate-y-1/2 place-items-center rounded-full bg-white/85 sm:grid text-ink-900 shadow-sm transition hover:bg-white sm:right-4" aria-label="{{ __('shop.slider_next') }}">
             <x-icon name="chevron-right" class="size-5" />
         </button>
         <div class="absolute inset-x-0 bottom-3 flex justify-center gap-2">

@@ -64,16 +64,21 @@
                         <span @class(['grid size-10 place-items-center rounded-xl', 'bg-ember-500 text-white' => $i === 0, 'bg-ember-50 text-ember-600' => $i !== 0])>
                             <x-icon :name="$icons[$c->slug] ?? 'box'" class="size-5" />
                         </span>
-                        <span class="mt-8">
+                        <span @class(['mt-8', 'pr-20 sm:pr-24' => $i !== 0, 'sm:max-w-[55%]' => $i === 0])>
                             <span @class(['block font-semibold leading-snug', 'text-2xl font-display' => $i === 0])>{{ $c->name }}</span>
                             <span @class(['mt-1 block text-xs', 'text-ink-300' => $i === 0, 'text-ink-500' => $i !== 0])>{{ __('shop.products_count', ['count' => $c->product_count]) }}</span>
                         </span>
                         @if ($i === 0 && $c->children->isNotEmpty())
-                            <span class="mt-5 hidden flex-wrap gap-2 sm:flex">
+                            <span class="mt-5 hidden max-w-[55%] flex-wrap gap-2 sm:flex">
                                 @foreach ($c->children->take(4) as $ch)
                                     <span class="chip bg-white/10 px-3 py-1 text-ink-200">{{ $ch->name }}</span>
                                 @endforeach
                             </span>
+                        @endif
+                        @if ($thumb = $c->thumbnail())
+                            <img src="{{ media_url($thumb, $i === 0 ? 480 : 160) }}" alt="" loading="lazy" decoding="async" width="160" height="160"
+                                 @class(['pointer-events-none absolute object-contain transition duration-500 group-hover:scale-105',
+                                     'right-5 top-5 size-28 rounded-2xl bg-white p-3 sm:right-7 sm:top-1/2 sm:size-48 sm:-translate-y-1/2 lg:size-56' => $i === 0, 'bottom-3 right-3 size-16 mix-blend-multiply sm:size-20' => $i !== 0])>
                         @endif
                         <x-icon name="arrow-right" class="absolute right-5 top-5 size-5 opacity-0 transition group-hover:opacity-60" />
                     </a>

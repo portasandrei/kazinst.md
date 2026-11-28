@@ -6,19 +6,30 @@ use App\Models\Page;
 use Illuminate\Database\Seeder;
 
 /**
- * Hand-written Russian versions of the service pages. On the WordPress site their "RU" fields held
- * the Romanian text. Run after `kazinst:import` (the import copies the WordPress fields again).
+ * Hand-written page content: Russian versions of the service pages (on WordPress their "RU" fields held
+ * the Romanian text) and a partner logo grid that replaces images hotlinked from another site.
+ * Run after `kazinst:import` (the import copies the WordPress fields again).
  */
-class RussianPagesSeeder extends Seeder
+class PageContentSeeder extends Seeder
 {
     public function run(): void
     {
         foreach ($this->pages() as $slug => $content) {
-            $page = Page::where('slug', $slug)->first();
-            if ($page) {
-                $page->setTranslation('content', 'ru', $content)->save();
-            }
+            Page::where('slug', $slug)->first()?->setTranslation('content', 'ru', $content)->save();
         }
+
+        Page::where('slug', 'parteneri')->first()?->setTranslations('content', [
+            'ro' => '<h2>Partenerii noștri</h2><p>Lucrăm direct cu producătorii și distribuitorii oficiali, de aceea oferim garanție și piese de schimb originale.</p>'.$this->partnerLogos(),
+            'ru' => '<h2>Наши партнёры</h2><p>Мы работаем напрямую с производителями и официальными дистрибьюторами, поэтому даём гарантию и используем оригинальные запчасти.</p>'.$this->partnerLogos(),
+        ])->save();
+    }
+
+    private function partnerLogos(): string
+    {
+        $logos = ['beretta-logo.webp' => 'Beretta', 'ferolli-logo.webp' => 'Ferroli', 'bosch-logo.png' => 'Bosch', 'immergas-logo.webp' => 'Immergas',
+            'buderus-logo.png' => 'Buderus', 'baxi-logo.png' => 'BAXI', 'vaillant-logo.png' => 'Vaillant', 'thermona-logo.png' => 'Thermona'];
+
+        return '<figure>'.collect($logos)->map(fn ($alt, $file) => '<img src="/storage/media/2026/05/'.$file.'" alt="'.$alt.'" />')->implode('').'</figure>';
     }
 
     /** @return array<string, string> slug => HTML */

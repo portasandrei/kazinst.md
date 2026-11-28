@@ -135,4 +135,6 @@ return [
     'slider_next' => 'Slide-ul următor',
     'slider_go' => 'Mergi la slide-ul :n',
     'currency_short' => 'lei',
+    'menu' => 'Meniu',
+    'close' => 'Închide',
 ];

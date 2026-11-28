@@ -21,8 +21,8 @@
             <div class="scrollbar-none -mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1">
                 @foreach ($children as $child)
                     <a href="{{ $child->url() }}" class="flex shrink-0 items-center gap-2 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-sm font-medium ring-1 ring-ink-200 transition hover:ring-ink-400">
-                        @if ($child->image)
-                            <img src="{{ media_url($child->image, 160) }}" alt="" class="size-7 rounded-full object-cover" loading="lazy" width="28" height="28">
+                        @if ($child->thumbnail())
+                            <img src="{{ media_url($child->thumbnail(), 160) }}" alt="" class="size-7 rounded-full object-cover" loading="lazy" width="28" height="28">
                         @else
                             <span class="grid size-7 place-items-center rounded-full bg-ember-50 text-ember-600"><x-icon name="box" class="size-3.5" /></span>
                         @endif

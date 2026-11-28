@@ -135,4 +135,6 @@ return [
     'slider_next' => 'Следующий слайд',
     'slider_go' => 'Перейти к слайду :n',
     'currency_short' => 'лей',
+    'menu' => 'Меню',
+    'close' => 'Закрыть',
 ];

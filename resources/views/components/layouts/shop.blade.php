@@ -83,9 +83,9 @@
 
 {{-- Header --}}
 <header x-data="{ menu: false, catalog: false }" @keydown.escape.window="menu = false; catalog = false"
-        class="sticky top-0 z-40 border-b border-ink-200/70 bg-white/90 backdrop-blur-md supports-[backdrop-filter]:bg-white/80">
+        :class="menu && '!z-[60]'" class="sticky top-0 z-40 border-b border-ink-200/70 bg-white/[0.97]">
     <div class="container-x flex h-[4.25rem] items-center gap-3 lg:gap-6">
-        <button type="button" class="grid size-11 place-items-center rounded-full hover:bg-ink-100 lg:hidden" @click="menu = true" aria-label="Menu">
+        <button type="button" class="grid size-11 place-items-center rounded-full hover:bg-ink-100 lg:hidden" @click="menu = true" aria-label="{{ __('shop.menu') }}">
             <x-icon name="menu" class="size-6" />
         </button>
         <a href="{{ localized_url('') }}" class="flex shrink-0 items-center" aria-label="{{ $siteName }}">
@@ -133,8 +133,8 @@
                 <div>
                     <a href="{{ $root->url() }}" class="group flex items-center gap-3 font-semibold text-ink-950 hover:text-ember-600">
                         <span class="grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-white ring-1 ring-ink-200/70">
-                            @if ($root->image)
-                                <img src="{{ media_url($root->image, 160) }}" alt="" width="48" height="48" loading="lazy" decoding="async" class="size-full object-contain p-1 transition duration-300 group-hover:scale-110">
+                            @if ($root->thumbnail())
+                                <img src="{{ media_url($root->thumbnail(), 160) }}" alt="" width="48" height="48" loading="lazy" decoding="async" class="size-full object-contain p-1 transition duration-300 group-hover:scale-110">
                             @else
                                 <x-icon name="box" class="size-5 text-ink-400" />
                             @endif
@@ -165,7 +165,7 @@
              x-transition:leave="transition duration-200" x-transition:leave-end="-translate-x-full">
             <div class="flex h-16 items-center justify-between border-b border-ink-100 px-4">
                 <img src="{{ asset('images/brand/logo.png') }}" alt="{{ $siteName }}" width="192" height="42" class="h-8 w-auto">
-                <button type="button" @click="menu = false" class="grid size-10 place-items-center rounded-full hover:bg-ink-100" aria-label="Close"><x-icon name="x" /></button>
+                <button type="button" @click="menu = false" class="grid size-10 place-items-center rounded-full hover:bg-ink-100" aria-label="{{ __('shop.close') }}"><x-icon name="x" /></button>
             </div>
             <div class="flex-1 overflow-y-auto px-2 py-3">
                 <p class="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-ink-500">{{ __('shop.catalog') }}</p>
@@ -173,7 +173,7 @@
                     <div x-data="{ o: false }">
                         <div class="flex items-center">
                             <a href="{{ $root->url() }}" class="flex flex-1 items-center gap-3 rounded-lg px-3 py-2 font-medium">
-                                <span class="grid size-9 shrink-0 place-items-center overflow-hidden rounded-md bg-white ring-1 ring-ink-200/70">@if ($root->image)<img src="{{ media_url($root->image, 160) }}" alt="" width="36" height="36" loading="lazy" class="size-full object-contain p-0.5">@endif</span>
+                                <span class="grid size-9 shrink-0 place-items-center overflow-hidden rounded-md bg-white ring-1 ring-ink-200/70">@if ($root->thumbnail())<img src="{{ media_url($root->thumbnail(), 160) }}" alt="" width="36" height="36" loading="lazy" class="size-full object-contain p-0.5">@endif</span>
                                 {{ $root->name }}
                             </a>
                             @if ($root->children->isNotEmpty())

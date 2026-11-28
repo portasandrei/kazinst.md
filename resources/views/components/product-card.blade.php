@@ -20,9 +20,9 @@
             <div class="min-w-0">
                 @if ($p->price)
                     @if ($p->isOnSale())
-                        <div class="text-xs text-ink-500 line-through">{{ format_price($p->regular_price) }}</div>
+                        <div class="whitespace-nowrap text-xs text-ink-500 line-through">{{ format_price($p->regular_price) }}</div>
                     @endif
-                    <div class="text-[1.05rem] font-semibold tabular-nums {{ $p->isOnSale() ? 'text-ember-700' : 'text-ink-950' }}">{{ format_price($p->price) }}</div>
+                    <div class="whitespace-nowrap text-[0.95rem] font-semibold tabular-nums sm:text-[1.05rem] {{ $p->isOnSale() ? 'text-ember-700' : 'text-ink-950' }}">{{ format_price($p->price) }}</div>
                 @else
                     <div class="text-sm font-medium text-ink-600">{{ __('shop.price_on_request') }}</div>
                 @endif
@@ -36,7 +36,7 @@
             @if ($p->price && $p->inStock())
                 <button type="button" x-data="{ done: false }"
                         @click="Livewire.dispatch('cart-add', { id: {{ $p->id }} }); done = true; setTimeout(() => done = false, 1800)"
-                        class="relative z-10 grid size-10 shrink-0 place-items-center rounded-full bg-ink-900 text-white transition hover:bg-ember-500 active:scale-95"
+                        class="relative z-10 grid size-9 shrink-0 place-items-center rounded-full bg-ink-900 sm:size-10 text-white transition hover:bg-ember-500 active:scale-95"
                         :class="done && '!bg-moss-600'" aria-label="{{ __('shop.add_to_cart') }}: {{ $p->name }}">
                     <x-icon name="cart" class="size-[1.1rem]" x-show="!done" />
                     <x-icon name="check" class="size-[1.1rem]" x-show="done" x-cloak />

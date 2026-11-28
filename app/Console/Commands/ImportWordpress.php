@@ -92,6 +92,9 @@ class ImportWordpress extends Command
         $html = preg_replace('/\[\/?[a-z_\-]+[^\]]*\]/i', '', $html);           // shortcodes
         $html = preg_replace('/<!--.*?-->/s', '', $html);                      // comments / Gutenberg markers
         $html = preg_replace('#<(script|style|noscript|svg|form|iframe)[^>]*>.*?</\1>#si', '', $html);
+        // WordPress lazy-load placeholders and images hotlinked from other websites.
+        $html = preg_replace('#<img[^>]+src=["\'](?:[^"\']*/lazy\.svg|https?://(?!(?:www\.)?kazinst\.md/)[^"\']+)["\'][^>]*>#i', '', $html);
+        $html = preg_replace('#<a\b[^>]*>\s*</a>#i', '', $html);
         $html = strip_tags($html, '<h2><h3><h4><p><br><ul><ol><li><a><strong><b><em><i><table><thead><tbody><tr><th><td><img><blockquote>');
         // Drop all attributes except href/src/alt.
         $html = preg_replace_callback('/<([a-z0-9]+)(\s[^>]*)?>/i', function ($m) {

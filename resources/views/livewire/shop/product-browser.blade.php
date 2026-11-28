@@ -51,7 +51,7 @@
     {{-- Results --}}
     <div>
         <div class="mb-4 flex items-center justify-between gap-3">
-            <p class="text-sm text-ink-600">{{ __('shop.products_count', ['count' => $products->total()]) }}</p>
+            <p class="whitespace-nowrap text-sm text-ink-600">{{ __('shop.products_count', ['count' => $products->total()]) }}</p>
             <div class="flex items-center gap-2">
                 <button type="button" class="btn-ghost btn-sm h-9 lg:hidden" @click="filtersOpen = true">
                     <x-icon name="filter" class="size-4" /> {{ __('shop.filters') }} @if ($activeCount)<span class="chip bg-ember-500 px-1.5 text-white">{{ $activeCount }}</span>@endif
