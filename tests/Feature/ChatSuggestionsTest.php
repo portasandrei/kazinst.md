@@ -11,6 +11,8 @@ class ChatSuggestionsTest extends ShopTestCase
 {
     public function test_chat_shows_built_in_questions_until_edited(): void
     {
+        $this->get('/')->assertSee('Cum vă putem contacta?'); // name/phone step first
+        $this->withSession(['chat_intro_done' => true]);
         $this->get('/')->assertSee('Ce centrală pe gaz pentru 120 m²?');
         $this->get('/ru')->assertSee('Какой газовый котёл на 120 м²?');
 
