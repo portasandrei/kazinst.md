@@ -19,20 +19,56 @@
         <x-breadcrumbs :items="$crumbs" />
 
         <div class="mt-6 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
-            {{-- Gallery --}}
-            <div x-data="{ i: 0, imgs: @js($gallery->map(fn ($g) => media_url($g, 800))->all()) }" class="lg:sticky lg:top-32 lg:self-start">
-                <div class="relative aspect-square overflow-hidden rounded-3xl bg-white ring-1 ring-ink-200/70">
-                    <img :src="imgs[i] ?? '{{ $p->imageUrl(800) }}'" src="{{ $p->imageUrl(800) }}" alt="{{ $p->image_alt ?: $p->name }}"
-                         width="800" height="800" fetchpriority="high" class="size-full object-contain p-8 mix-blend-multiply">
+            {{-- Gallery: swipe on touch screens (native scroll-snap), arrows + keyboard on desktop, thumbnails in sync. --}}
+            <div class="lg:sticky lg:top-32 lg:self-start"
+                 x-data="{
+                     i: 0, n: {{ max(1, $gallery->count()) }},
+                     go(k) { k = (k + this.n) % this.n; this.$refs.track.scrollTo({ left: k * this.$refs.track.clientWidth, behavior: 'smooth' }); this.i = k },
+                     sync() { const t = this.$refs.track; this.i = Math.round(t.scrollLeft / Math.max(1, t.clientWidth)) },
+                 }">
+                <div class="group relative overflow-hidden rounded-3xl bg-white ring-1 ring-ink-200/70"
+                     @if ($gallery->count() > 1) tabindex="0" role="region" aria-roledescription="carousel" aria-label="{{ $p->name }}"
+                     @keydown.arrow-left.prevent="go(i - 1)" @keydown.arrow-right.prevent="go(i + 1)" @endif>
+                    <div x-ref="track" @scroll.debounce.60ms="sync()" class="flex aspect-square snap-x snap-mandatory overflow-x-auto overscroll-x-contain scrollbar-none">
+                        @forelse ($gallery as $idx => $g)
+                            <div class="size-full shrink-0 snap-center snap-always" @if ($gallery->count() > 1) role="group" aria-roledescription="slide" aria-label="{{ $idx + 1 }} / {{ $gallery->count() }}" @endif>
+                                <img src="{{ media_url($g, 800) }}" alt="{{ $idx === 0 ? ($p->image_alt ?: $p->name) : $p->name.' — '.($idx + 1) }}"
+                                     width="800" height="800" @if ($idx === 0) fetchpriority="high" @else loading="lazy" decoding="async" @endif
+                                     class="size-full select-none object-contain p-8 mix-blend-multiply" draggable="false">
+                            </div>
+                        @empty
+                            <div class="size-full shrink-0">
+                                <img src="{{ $p->imageUrl(800) }}" alt="{{ $p->image_alt ?: $p->name }}" width="800" height="800" class="size-full object-contain p-8 mix-blend-multiply">
+                            </div>
+                        @endforelse
+                    </div>
                     @if ($pct = $p->discountPercent())
-                        <span class="chip absolute left-4 top-4 bg-ember-500 px-3 py-1 text-sm text-white">−{{ $pct }}%</span>
+                        <span class="chip pointer-events-none absolute left-4 top-4 bg-ember-500 px-3 py-1 text-sm text-white">−{{ $pct }}%</span>
+                    @endif
+                    @if ($gallery->count() > 1)
+                        {{-- Arrows: desktop only; on phones the gallery is swiped. --}}
+                        <button type="button" @click="go(i - 1)" aria-label="{{ __('shop.slider_prev') }}"
+                                class="absolute left-3 top-1/2 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink-900 shadow-sm ring-1 ring-ink-200 transition hover:bg-white hover:ring-ember-400 md:grid">
+                            <x-icon name="chevron-right" class="size-5 rotate-180" />
+                        </button>
+                        <button type="button" @click="go(i + 1)" aria-label="{{ __('shop.slider_next') }}"
+                                class="absolute right-3 top-1/2 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink-900 shadow-sm ring-1 ring-ink-200 transition hover:bg-white hover:ring-ember-400 md:grid">
+                            <x-icon name="chevron-right" class="size-5" />
+                        </button>
+                        <span class="chip pointer-events-none absolute bottom-3 right-3 bg-ink-950/70 px-2.5 py-1 text-xs tabular-nums text-white" aria-live="polite"><span x-text="i + 1">1</span> / {{ $gallery->count() }}</span>
+                        {{-- Dots: phones --}}
+                        <div class="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5 md:hidden" aria-hidden="true">
+                            @foreach ($gallery as $idx => $g)
+                                <span class="h-1.5 rounded-full transition-all" :class="i === {{ $idx }} ? 'w-5 bg-ember-500' : 'w-1.5 bg-ink-300'"></span>
+                            @endforeach
+                        </div>
                     @endif
                 </div>
                 @if ($gallery->count() > 1)
                     <div class="mt-3 flex gap-2 overflow-x-auto scrollbar-none">
                         @foreach ($gallery as $idx => $g)
-                            <button type="button" @click="i = {{ $idx }}" :class="i === {{ $idx }} ? 'ring-ember-500 ring-2' : 'ring-ink-200'"
-                                    class="size-20 shrink-0 overflow-hidden rounded-xl bg-white p-1.5 ring-1 transition" aria-label="{{ $idx + 1 }}">
+                            <button type="button" @click="go({{ $idx }})" :class="i === {{ $idx }} ? 'ring-ember-500 ring-2' : 'ring-ink-200'" :aria-current="i === {{ $idx }}"
+                                    class="size-16 shrink-0 overflow-hidden rounded-xl bg-white p-1.5 ring-1 transition sm:size-20" aria-label="{{ __('shop.slider_go', ['n' => $idx + 1]) }}">
                                 <img src="{{ media_url($g, 160) }}" alt="" loading="lazy" width="80" height="80" class="size-full object-contain mix-blend-multiply">
                             </button>
                         @endforeach
