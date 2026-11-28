@@ -18,7 +18,7 @@ class User extends Authenticatable
     /** Languages of the admin panel; English is the default. */
     public const ADMIN_LOCALES = ['en' => 'English', 'ro' => 'Română'];
 
-    protected $fillable = ['name', 'email', 'password', 'role', 'is_active', 'admin_locale'];
+    protected $fillable = ['name', 'chat_name', 'email', 'password', 'role', 'is_active', 'admin_locale'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -38,6 +38,12 @@ class User extends Authenticatable
     public function hasAbility(string $ability): bool
     {
         return $this->is_active && $this->role->can($ability);
+    }
+
+    /** How visitors see this user in the chat: the chosen chat name, or "First name · Kazinst consultant". */
+    public function chatDisplayName(): string
+    {
+        return trim((string) $this->chat_name) ?: explode(' ', trim($this->name))[0].' · '.__('shop.chat_operator');
     }
 
     public function initials(): string

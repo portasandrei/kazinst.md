@@ -29,6 +29,7 @@
             <form wire:submit="save" class="adm-card space-y-4 self-start p-5">
                 <h2 class="font-semibold" style="font-family: var(--font-sans); letter-spacing: 0">{{ $editingId ? __('Edit user') : __('New user') }}</h2>
                 <div><label class="label" for="un">{{ __('Name') }}</label><input id="un" wire:model="name" class="field">@error('name')<p class="mt-1 text-xs text-rust-600">{{ $message }}</p>@enderror</div>
+                <div><label class="label" for="ucn">{{ __('Name in the chat (optional)') }}</label><input id="ucn" wire:model="chatName" maxlength="60" class="field" placeholder="{{ __('e.g. Ana, Kazinst consultant') }}">@error('chatName')<p class="mt-1 text-xs text-rust-600">{{ $message }}</p>@enderror</div>
                 <div><label class="label" for="ue">{{ __('Email') }}</label><input id="ue" type="email" wire:model="email" class="field" autocomplete="off">@error('email')<p class="mt-1 text-xs text-rust-600">{{ $message }}</p>@enderror</div>
                 <div><label class="label" for="ur">{{ __('Role') }}</label>
                     <select id="ur" wire:model="role" class="field">@foreach ($roles as $r)<option value="{{ $r->value }}">{{ $r->label() }}</option>@endforeach</select>

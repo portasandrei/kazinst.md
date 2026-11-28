@@ -1,0 +1,69 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\Role;
+use App\Livewire\Admin\Chats;
+use App\Livewire\Shop\ChatWidget;
+use App\Models\ChatMessage;
+use App\Models\ChatSession;
+use Livewire\Livewire;
+
+class OperatorChatTest extends ShopTestCase
+{
+    public function test_intro_saves_name_and_phone_or_can_be_skipped(): void
+    {
+        Livewire::test(ChatWidget::class)->assertSee('Cum vă putem contacta?')
+            ->set('introName', 'Ion Popescu')->set('introPhone', '069 123 456')->call('saveIntro')
+            ->assertHasNoErrors()->assertSet('introDone', true)->assertSet('leadName', 'Ion Popescu')
+            ->assertSee('Bună, Ion!');
+        $session = ChatSession::sole();
+        $this->assertSame('Ion Popescu', $session->visitor_name);
+        $this->assertNotNull($session->visitor_phone);
+
+        Livewire::test(ChatWidget::class)->call('restart'); // new conversation, intro already done in this browser session
+        session()->forget('chat_intro_done');
+        Livewire::test(ChatWidget::class)->call('skipIntro')->assertSet('introDone', true)->assertDontSee('Cum vă putem contacta?');
+        $this->assertSame(1, ChatSession::count());
+
+        Livewire::test(ChatWidget::class)->set('introPhone', 'nu e telefon')->call('saveIntro')->assertHasErrors('introPhone');
+    }
+
+    public function test_operator_reply_pauses_the_ai_and_reaches_the_visitor(): void
+    {
+        $widget = Livewire::test(ChatWidget::class)->call('skipIntro')->set('input', 'Boiler 80 litri')->call('send');
+        $session = ChatSession::sole();
+        $this->assertSame(2, $session->messages()->count()); // visitor + AI
+        $this->assertTrue($session->fresh()->isUnread());
+
+        $operator = $this->user(Role::Manager);
+        $operator->forceFill(['chat_name' => 'Ana, consultant'])->save();
+        Livewire::actingAs($operator)->test(Chats::class)
+            ->call('open', $session->id)->set('reply', 'Bună ziua, vă sun imediat.')->call('send')->assertHasNoErrors();
+
+        $session->refresh();
+        $this->assertTrue($session->operator_active);
+        $this->assertFalse($session->isUnread());
+
+        $this->travel(2)->seconds();
+
+        // The visitor sees the reply with the operator's chat name; the AI no longer answers.
+        $widget->call('refreshMessages')->assertSee('Bună ziua, vă sun imediat.')->assertSee('Ana, consultant')
+            ->set('input', 'Mulțumesc')->call('send');
+        $this->assertSame(['user', 'assistant', 'operator', 'user'], ChatMessage::orderBy('id')->pluck('role')->all());
+        $this->assertTrue($session->fresh()->isUnread());
+
+        Livewire::actingAs($operator)->test(Chats::class)->call('open', $session->id)->call('setOperator', false);
+        $this->assertFalse($session->fresh()->operator_active);
+    }
+
+    public function test_operator_sets_own_chat_name(): void
+    {
+        $user = $this->user(Role::Manager); // editors have no access to chats
+        $user->forceFill(['name' => 'Maria Ionescu'])->save();
+        $this->assertSame('Maria · consultant Kazinst', $user->chatDisplayName());
+
+        Livewire::actingAs($user)->test(Chats::class)->set('chatName', 'Maria de la Kazinst')->call('saveChatName');
+        $this->assertSame('Maria de la Kazinst', $user->fresh()->chatDisplayName());
+    }
+}

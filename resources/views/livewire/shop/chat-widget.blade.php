@@ -61,7 +61,7 @@
                 @foreach ($messages as $m)
                     <div wire:key="m-{{ $m->id }}" @class(['flex flex-col', 'items-end' => $m->role === 'user', 'items-start' => $m->role !== 'user'])>
                         @if ($m->role === 'operator')
-                            <span class="mb-1 flex items-center gap-1 px-1 text-[0.7rem] font-semibold text-ember-700"><x-icon name="users" class="size-3" /> {{ $m->author ? explode(' ', $m->author->name)[0].' · ' : '' }}{{ __('shop.chat_operator') }}</span>
+                            <span class="mb-1 flex items-center gap-1 px-1 text-[0.7rem] font-semibold text-ember-700"><x-icon name="users" class="size-3" /> {{ $m->author?->chatDisplayName() ?? __('shop.chat_operator') }}</span>
                         @endif
                         <div @class(['max-w-[85%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-sm',
                             'rounded-tr-md bg-ink-900 text-white' => $m->role === 'user',

@@ -28,8 +28,12 @@ class Chats extends AdminComponent
 
     public string $reply = '';
 
+    /** The signed-in user's name as shown to visitors. */
+    public string $chatName = '';
+
     public function mount(): void
     {
+        $this->chatName = (string) $this->user()->chat_name;
         if ($this->openId) {
             $this->open($this->openId);
         }
@@ -61,6 +65,14 @@ class Chats extends AdminComponent
         $this->reply = '';
     }
 
+    /** Saves the name visitors see next to this user's replies (empty = first name + "Kazinst consultant"). */
+    public function saveChatName(): void
+    {
+        $this->validate(['chatName' => ['nullable', 'string', 'max:60']]);
+        $this->user()->forceFill(['chat_name' => trim(strip_tags($this->chatName)) ?: null])->save();
+        $this->toast(__('Chat name saved.'));
+    }
+
     /** Pauses the AI so only people answer, or hands the conversation back to the AI. */
     public function setOperator(bool $active): void
     {
@@ -87,7 +99,7 @@ class Chats extends AdminComponent
 
         return view('livewire.admin.chats', [
             'sessions' => $sessions,
-            'current' => $this->openId ? ChatSession::with(['messages.author:id,name', 'lead', 'operator:id,name'])->find($this->openId) : null,
+            'current' => $this->openId ? ChatSession::with(['messages.author:id,name,chat_name', 'lead', 'operator:id,name'])->find($this->openId) : null,
             'unreadCount' => ChatSession::where('message_count', '>', 0)->unread()->count(),
             'aiEnabled' => (bool) config('shop.openai.key'),
         ]);

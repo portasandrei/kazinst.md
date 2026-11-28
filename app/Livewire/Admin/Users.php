@@ -20,6 +20,8 @@ class Users extends AdminComponent
 
     public string $email = '';
 
+    public string $chatName = '';
+
     public string $role = 'editor';
 
     public bool $isActive = true;
@@ -30,7 +32,7 @@ class Users extends AdminComponent
 
     public function create(): void
     {
-        $this->reset('editingId', 'name', 'email', 'password');
+        $this->reset('editingId', 'name', 'email', 'password', 'chatName');
         $this->role = Role::Editor->value;
         $this->isActive = true;
         $this->showForm = true;
@@ -43,6 +45,7 @@ class Users extends AdminComponent
         $this->editingId = $u->id;
         $this->name = $u->name;
         $this->email = $u->email;
+        $this->chatName = (string) $u->chat_name;
         $this->role = $u->role->value;
         $this->isActive = $u->is_active;
         $this->password = '';
@@ -54,6 +57,7 @@ class Users extends AdminComponent
     {
         $data = $this->validate([
             'name' => ['required', 'string', 'max:120'],
+            'chatName' => ['nullable', 'string', 'max:60'],
             'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($this->editingId)],
             'role' => ['required', new Enum(Role::class)],
             'isActive' => ['boolean'],
@@ -83,7 +87,7 @@ class Users extends AdminComponent
         }
 
         $user = $this->editingId ? User::findOrFail($this->editingId) : new User;
-        $user->fill(['name' => $data['name'], 'email' => mb_strtolower($data['email']), 'role' => $data['role'], 'is_active' => $data['isActive']]);
+        $user->fill(['name' => $data['name'], 'chat_name' => trim(strip_tags((string) $data['chatName'])) ?: null, 'email' => mb_strtolower($data['email']), 'role' => $data['role'], 'is_active' => $data['isActive']]);
         if ($data['password']) {
             $user->password = $data['password'];
         }

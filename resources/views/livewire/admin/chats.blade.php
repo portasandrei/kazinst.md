@@ -68,7 +68,7 @@
                         @foreach ($current->messages as $m)
                             <div wire:key="cm-{{ $m->id }}" @class(['flex flex-col', 'items-end' => $m->role === 'user', 'items-start' => $m->role !== 'user'])>
                                 <span class="mb-0.5 px-1 text-[0.68rem] text-ink-400">
-                                    {{ match ($m->role) { 'user' => __('Visitor'), 'operator' => $m->author?->name ?? __('Operator'), default => __('AI assistant') } }} · {{ $m->created_at->format('H:i') }}
+                                    {{ match ($m->role) { 'user' => __('Visitor'), 'operator' => $m->author ? $m->author->name.' (“'.$m->author->chatDisplayName().'”)' : __('Operator'), default => __('AI assistant') } }} · {{ $m->created_at->format('H:i') }}
                                 </span>
                                 <div @class(['max-w-[90%] whitespace-pre-line rounded-xl px-3 py-2 text-sm',
                                     'bg-ink-900 text-white' => $m->role === 'user',
@@ -77,6 +77,16 @@
                             </div>
                         @endforeach
                     </div>
+
+                    <form wire:submit="saveChatName" class="mt-3 flex items-end gap-2">
+                        <div class="min-w-0 flex-1">
+                            <label for="chat-name" class="label">{{ __('Your name in the chat') }}</label>
+                            <input id="chat-name" wire:model="chatName" maxlength="60" class="field py-2" placeholder="{{ auth()->user()->chatDisplayName() }}">
+                        </div>
+                        <button type="submit" class="btn-ghost h-10 shrink-0">{{ __('Save') }}</button>
+                    </form>
+                    @error('chatName')<p class="mt-1 text-xs text-rust-600">{{ $message }}</p>@enderror
+                    <p class="mt-1 text-xs text-ink-500">{{ __('Visitors see: :name', ['name' => auth()->user()->chatDisplayName()]) }}</p>
 
                     <form wire:submit="send" class="mt-3">
                         <label for="chat-reply" class="sr-only">{{ __('Reply') }}</label>

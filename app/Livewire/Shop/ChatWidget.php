@@ -195,7 +195,7 @@ class ChatWidget extends Component
     public function render()
     {
         $session = $this->sessionId ? ChatSession::find($this->sessionId) : null;
-        $messages = $session ? ChatMessage::with('author:id,name')->where('chat_session_id', $session->id)->orderBy('id')->get() : collect();
+        $messages = $session ? ChatMessage::with('author:id,name,chat_name')->where('chat_session_id', $session->id)->orderBy('id')->get() : collect();
         $ids = $messages->pluck('products')->filter()->flatten()->unique();
         $products = $ids->isNotEmpty() ? Product::with('categories')->whereIn('id', $ids)->get()->keyBy('id') : collect();
 
