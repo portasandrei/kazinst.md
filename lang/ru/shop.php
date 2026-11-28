@@ -142,6 +142,7 @@ return [
     'cancel' => 'Отмена',
     'cat_title' => ':name — цена в Молдове | :site',
     'product_title' => ':name — цена :price | :site',
+    'product_title_no_price' => ':name — цена по запросу | :site',
     'cat_meta' => ':name по хорошим ценам в Молдове. Доставка по Кишиневу и всей стране, консультация и монтаж — Kazinst.',
     'product_meta' => ':name по цене :price. Доставка по Молдове, гарантия и монтаж от Kazinst.',
     'page_not_found' => 'Страница не найдена',

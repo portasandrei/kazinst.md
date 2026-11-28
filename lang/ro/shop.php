@@ -142,6 +142,7 @@ return [
     'cancel' => 'Anulează',
     'cat_title' => ':name — preț în Moldova | :site',
     'product_title' => ':name — preț :price | :site',
+    'product_title_no_price' => ':name — preț la cerere | :site',
     'cat_meta' => ':name la prețuri bune în Moldova. Livrare în Chișinău și în toată țara, consultanță și montaj — Kazinst.',
     'product_meta' => ':name la prețul de :price. Livrare în Moldova, garanție și montaj de la Kazinst.',
     'page_not_found' => 'Pagina nu a fost găsită',
