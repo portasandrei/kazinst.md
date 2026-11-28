@@ -100,7 +100,7 @@
                 @endif
 
                 @if ($p->short_description)
-                    <div class="prose-kz mt-8">{!! $p->short_description !!}</div>
+                    <div class="prose-kz mt-8">{!! rich_html($p->short_description) !!}</div>
                 @endif
             </div>
         </div>
@@ -108,7 +108,7 @@
         @if ($p->description)
             <section class="mt-14 max-w-3xl">
                 <h2 class="text-xl font-semibold text-ink-950">{{ __('shop.description') }}</h2>
-                <div class="prose-kz mt-4">{!! $p->description !!}</div>
+                <div class="prose-kz mt-4">{!! rich_html($p->description) !!}</div>
             </section>
         @endif
 

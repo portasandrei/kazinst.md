@@ -112,7 +112,7 @@
         </section>
 
         @if ($page?->content && mb_strlen(strip_tags($page->content)) > 200)
-            <section class="prose-kz mx-auto max-w-3xl py-10">{!! $page->content !!}</section>
+            <section class="prose-kz mx-auto max-w-3xl py-10">{!! rich_html($page->content) !!}</section>
         @endif
     </div>
 </x-layouts.shop>

@@ -44,7 +44,8 @@
                     <dl class="mt-4 space-y-1.5 text-sm">
                         <div class="flex justify-between gap-3"><dt class="text-ink-500">Client</dt><dd class="font-medium">{{ $current->customer_name }}</dd></div>
                         <div class="flex justify-between gap-3"><dt class="text-ink-500">Telefon</dt><dd><a href="{{ tel_href($current->customer_phone) }}" class="font-semibold tabular-nums text-ember-700">{{ $current->customer_phone }}</a></dd></div>
-                        @if ($current->customer_email)<div class="flex justify-between gap-3"><dt class="text-ink-500">Email</dt><dd>{{ $current->customer_email }}</dd></div>@endif
+                        @if ($current->customer_email)<div class="flex justify-between gap-3"><dt class="text-ink-500">Email</dt><dd><a href="mailto:{{ $current->customer_email }}" class="text-ember-700 hover:underline">{{ $current->customer_email }}</a></dd></div>@endif
+                        <div class="flex justify-between gap-3"><dt class="text-ink-500">Emailuri</dt><dd @class(['text-right text-xs', 'text-rust-600' => $current->mail_error])>magazin {{ $current->admin_mailed_at ? '✓' : '✗' }} · client {{ $current->customer_mailed_at ? '✓' : '✗' }}@if ($current->mail_error)<br>{{ $current->mail_error }}@endif</dd></div>
                         <div class="flex justify-between gap-3"><dt class="text-ink-500">Livrare</dt><dd>{{ $current->delivery === 'courier' ? 'La adresă' : 'Ridicare' }}</dd></div>
                         @if ($current->address)<div class="flex justify-between gap-3"><dt class="text-ink-500">Adresă</dt><dd class="text-right">{{ $current->city }}, {{ $current->address }}</dd></div>@endif
                     </dl>

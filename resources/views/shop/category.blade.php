@@ -38,7 +38,7 @@
         </div>
 
         @if ($category->description && $page === 1)
-            <section class="prose-kz mt-14 max-w-3xl border-t border-ink-200 pt-10">{!! $category->description !!}</section>
+            <section class="prose-kz mt-14 max-w-3xl border-t border-ink-200 pt-10">{!! rich_html($category->description) !!}</section>
         @endif
     </div>
 </x-layouts.shop>

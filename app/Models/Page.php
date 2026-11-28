@@ -58,7 +58,7 @@ class Page extends Model
         }
         preg_match('~<img[^>]+src="([^"]+)"~i', (string) $this->getTranslation('content', config('shop.default_locale'), false), $m);
 
-        return $m[1] ?? null;
+        return isset($m[1]) ? site_path($m[1]) : null;
     }
 
     public function url(?string $locale = null): string

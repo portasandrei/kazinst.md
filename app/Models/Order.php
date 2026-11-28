@@ -9,7 +9,7 @@ class Order extends Model
 {
     protected $guarded = ['id'];
 
-    protected $casts = ['total' => 'decimal:2'];
+    protected $casts = ['total' => 'decimal:2', 'admin_mailed_at' => 'datetime', 'customer_mailed_at' => 'datetime'];
 
     public const STATUSES = [
         'new' => 'Nouă', 'confirmed' => 'Confirmată', 'shipped' => 'Expediată',

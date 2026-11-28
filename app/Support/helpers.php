@@ -101,3 +101,33 @@ if (! function_exists('tel_href')) {
         return 'tel:'.preg_replace('/[^\d+]/', '', (string) $phone);
     }
 }
+
+if (! function_exists('site_path')) {
+    /**
+     * Root-relative path ("/storage/x.png") prefixed with the folder the app runs in,
+     * e.g. "/nou/storage/x.png" when APP_URL is https://kazinst.md/nou. Other values are returned unchanged.
+     */
+    function site_path(string $path): string
+    {
+        $base = rtrim((string) parse_url((string) config('app.url'), PHP_URL_PATH), '/');
+        if ($base === '' || ! str_starts_with($path, '/') || str_starts_with($path, '//')
+            || $path === $base || str_starts_with($path, $base.'/')) {
+            return $path;
+        }
+
+        return $base.$path;
+    }
+}
+
+if (! function_exists('rich_html')) {
+    /** Stored rich text (descriptions, pages) ready for output: root-relative links and images follow the app folder. */
+    function rich_html(?string $html): string
+    {
+        if (! $html || rtrim((string) parse_url((string) config('app.url'), PHP_URL_PATH), '/') === '') {
+            return (string) $html;
+        }
+
+        return preg_replace_callback('~\b(src|href|poster)=(["\'])(/[^/"\'][^"\']*)\2~i',
+            fn (array $m) => $m[1].'='.$m[2].site_path($m[3]).$m[2], $html);
+    }
+}

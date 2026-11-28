@@ -28,6 +28,8 @@ class CartPage extends Component
 
     public ?string $placed = null;
 
+    public ?string $placedEmail = null;
+
     public function mount(): void
     {
         $this->city = __('shop.city_name');
@@ -52,6 +54,7 @@ class CartPage extends Component
 
         if ($order) {
             $this->placed = $order->number;
+            $this->placedEmail = $order->customer_email;
             $this->dispatch('cart-updated');
         }
     }

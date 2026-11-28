@@ -4,6 +4,7 @@
             <span class="mx-auto grid size-14 place-items-center rounded-full bg-moss-100 text-moss-700"><x-icon name="check" class="size-7" /></span>
             <h2 class="mt-5 text-2xl font-semibold">{{ __('shop.order_placed', ['number' => $placed]) }}</h2>
             <p class="mt-2 text-ink-600">{{ __('shop.order_placed_sub') }}</p>
+            @if ($placedEmail)<p class="mt-2 text-sm text-ink-500">{{ __('shop.order_placed_email', ['email' => $placedEmail]) }}</p>@endif
             <a href="{{ localized_url('') }}" class="btn-primary mt-7">{{ __('shop.continue_shopping') }}</a>
         </div>
     @elseif ($lines->isEmpty())
@@ -48,9 +49,9 @@
                 <h2 class="mt-5 text-lg font-semibold" style="font-family: var(--font-sans); letter-spacing: 0">{{ __('shop.checkout') }}</h2>
                 <p class="mt-1 text-sm text-ink-500">{{ __('shop.checkout_sub') }}</p>
                 <div class="mt-4 space-y-3">
-                    <div><label class="label" for="c-name">{{ __('shop.name') }}</label><input id="c-name" wire:model="name" class="field" autocomplete="name" required>@error('name')<p class="mt-1 text-xs text-rust-600">{{ $message }}</p>@enderror</div>
-                    <div><label class="label" for="c-phone">{{ __('shop.phone') }}</label><input id="c-phone" type="tel" wire:model="phone" class="field" autocomplete="tel" placeholder="+373 …" required>@error('phone')<p class="mt-1 text-xs text-rust-600">{{ $message }}</p>@enderror</div>
-                    <div><label class="label" for="c-email">{{ __('shop.email') }}</label><input id="c-email" type="email" wire:model="email" class="field" autocomplete="email"></div>
+                    <div><label class="label" for="c-name">{{ __('shop.name') }} <span class="text-ember-600" aria-hidden="true">*</span></label><input id="c-name" wire:model="name" class="field" autocomplete="name" required>@error('name')<p class="mt-1 text-xs text-rust-600">{{ $message }}</p>@enderror</div>
+                    <div><label class="label" for="c-phone">{{ __('shop.phone') }} <span class="text-ember-600" aria-hidden="true">*</span></label><input id="c-phone" type="tel" wire:model="phone" class="field" autocomplete="tel" placeholder="+373 …" required>@error('phone')<p class="mt-1 text-xs text-rust-600">{{ $message }}</p>@enderror</div>
+                    <div><label class="label" for="c-email">Email <span class="text-ember-600" aria-hidden="true">*</span></label><input id="c-email" type="email" wire:model="email" class="field" autocomplete="email" required maxlength="190" aria-describedby="c-email-help"><p id="c-email-help" class="mt-1 text-xs text-ink-500">{{ __('shop.order_email_help') }}</p>@error('email')<p class="mt-1 text-xs text-rust-600">{{ $message }}</p>@enderror</div>
                     <fieldset>
                         <legend class="label">{{ __('shop.delivery') }}</legend>
                         <div class="grid grid-cols-2 gap-2">

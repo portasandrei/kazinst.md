@@ -3,6 +3,9 @@
 return [
     'locales' => ['ro', 'ru'],
     'default_locale' => 'ro',
+
+    // Staging copies (e.g. kazinst.md/nou) must not be indexed next to the live site.
+    'noindex' => (bool) env('SHOP_NOINDEX', false),
     'locale_names' => ['ro' => 'Română', 'ru' => 'Русский'],
 
     'currency' => 'MDL',

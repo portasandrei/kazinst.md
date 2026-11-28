@@ -25,7 +25,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }}</title>
     @if ($description)<meta name="description" content="{{ str($description)->squish()->limit(165) }}">@endif
-    <meta name="robots" content="{{ $noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large' }}">
+    <meta name="robots" content="{{ $noindex || config('shop.noindex') ? 'noindex, follow' : 'index, follow, max-image-preview:large' }}">
     <link rel="canonical" href="{{ $canonical }}">
     @foreach ($alternates as $l => $href)
         <link rel="alternate" hreflang="{{ $l }}" href="{{ $href }}">

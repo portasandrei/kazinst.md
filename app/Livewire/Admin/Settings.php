@@ -21,6 +21,8 @@ class Settings extends AdminComponent
         'phone_service' => ['Telefon service', 'nullable|string|max:30', 'text'],
         'email' => ['Email', 'nullable|email|max:120', 'text'],
         'contact_email' => ['Formular contact: trimite mesajele la (mai multe adrese separate prin virgulă; gol = Email)', ['nullable', 'string', 'max:500', 'EMAIL_LIST'], 'text'],
+        'order_email' => ['Comenzi: trimite comenzile noi la (mai multe adrese separate prin virgulă; gol = adresa formularului de contact)', ['nullable', 'string', 'max:500', 'EMAIL_LIST'], 'text'],
+        'order_subject' => ['Comenzi: subiectul emailului pentru magazin ({number}, {name}, {total}, {site})', 'nullable|string|max:150', 'text'],
         'contact_subject' => ['Formular contact: subiectul emailului ({name}, {subject}, {site})', 'nullable|string|max:150', 'text'],
         'address' => ['Adresă', 'nullable|string|max:200', 'text'],
         'address_ru' => ['Adresă (RU)', 'nullable|string|max:200', 'text'],

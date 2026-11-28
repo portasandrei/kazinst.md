@@ -162,7 +162,7 @@ class ShopController extends Controller
 
     public function robots()
     {
-        $body = "User-agent: *\nDisallow: /admin\nDisallow: /cos\nDisallow: /ru/cos\nDisallow: /livewire\nDisallow: /*?*sort=\nDisallow: /*?*f[\n\nSitemap: ".url('sitemap.xml')."\n";
+        $body = config('shop.noindex') ? "User-agent: *\nDisallow: /\n" : "User-agent: *\nDisallow: /admin\nDisallow: /cos\nDisallow: /ru/cos\nDisallow: /livewire\nDisallow: /*?*sort=\nDisallow: /*?*f[\n\nSitemap: ".url('sitemap.xml')."\n";
 
         return response($body, 200, ['Content-Type' => 'text/plain']);
     }
