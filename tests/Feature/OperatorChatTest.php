@@ -62,7 +62,7 @@ class OperatorChatTest extends ShopTestCase
     {
         $user = $this->user(Role::Manager); // editors have no access to chats
         $user->forceFill(['name' => 'Maria Ionescu'])->save();
-        $this->assertSame('Maria · consultant Kazinst', $user->chatDisplayName());
+        $this->assertSame('Stanislav - Consultant Kazinst', $user->chatDisplayName()); // default from config
 
         // Site-wide name from Settings → Chat, per language.
         Setting::put('chat_operator_name', 'Echipa Kazinst');

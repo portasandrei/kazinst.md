@@ -35,6 +35,8 @@ return [
     // Fallbacks for admin-editable settings (Admin → Setări overrides these).
     'defaults' => [
         'site_name' => 'Kazinst',
+        'chat_operator_name' => 'Stanislav - Consultant Kazinst',
+        'chat_operator_name_ru' => 'Станислав - Консультант Kazinst',
         'site_tagline' => 'Sisteme de încălzire, centrale termice și conditionere în Moldova',
         'phone_main' => '+373 22 866 877',
         'phone_mobile' => '+373 61 000 536',
