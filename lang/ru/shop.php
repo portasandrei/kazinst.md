@@ -92,6 +92,8 @@ return [
     'why_title' => 'Почему Kazinst',
     'hours' => 'График',
     'contacts' => 'Контакты',
+    'cat_title' => ':name — цена в Молдове | :site',
+    'product_title' => ':name — цена :price | :site',
     'cat_meta' => ':name по хорошим ценам в Молдове. Доставка по Кишинёву и всей стране, консультация и монтаж — Kazinst.',
     'product_meta' => ':name по цене :price. Доставка по Молдове, гарантия и монтаж от Kazinst.',
     'page_not_found' => 'Страница не найдена',

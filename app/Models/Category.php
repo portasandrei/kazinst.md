@@ -153,7 +153,7 @@ class Category extends Model
 
     public function metaTitle(): string
     {
-        return $this->seo_title ?: $this->name.' — preț în Moldova | '.setting('site_name', 'Kazinst');
+        return $this->seo_title ?: __('shop.cat_title', ['name' => $this->name, 'site' => setting('site_name', 'Kazinst')]);
     }
 
     public function metaDescription(): string

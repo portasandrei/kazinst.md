@@ -183,7 +183,7 @@ class Product extends Model
 
     public function metaTitle(): string
     {
-        return $this->seo_title ?: $this->name.' — preț '.format_price($this->price).' | '.setting('site_name', 'Kazinst');
+        return $this->seo_title ?: __('shop.product_title', ['name' => $this->name, 'price' => format_price($this->price), 'site' => setting('site_name', 'Kazinst')]);
     }
 
     public function metaDescription(): string
