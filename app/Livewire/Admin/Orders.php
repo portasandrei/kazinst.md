@@ -4,6 +4,8 @@ namespace App\Livewire\Admin;
 
 use App\Livewire\Admin\Concerns\WithTable;
 use App\Models\Order;
+use App\Services\StockService;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -38,6 +40,36 @@ class Orders extends AdminComponent
         validator(['s' => $status], ['s' => Rule::in(array_keys(Order::STATUSES))])->validate();
         Order::findOrFail($id)->update(['status' => $status]);
         $this->toast(__('Status updated.'));
+    }
+
+    /**
+     * Deletes an order and its lines. With $restock, the quantities go back to products whose stock
+     * is managed (logged in the stock history) and the sales counters are lowered.
+     */
+    public function delete(int $id, bool $restock, StockService $stock): void
+    {
+        $order = Order::with('items.product')->findOrFail($id);
+
+        DB::transaction(function () use ($order, $restock, $stock) {
+            if ($restock) {
+                foreach ($order->items as $item) {
+                    $product = $item->product;
+                    if (! $product) {
+                        continue;
+                    }
+                    if ($product->manage_stock && $product->stock_qty !== null) {
+                        $stock->adjust($product, (int) $item->qty, $this->user(), 'order_deleted', $order->number);
+                    }
+                    $product->forceFill(['total_sales' => max(0, (int) $product->total_sales - (int) $item->qty)])->save();
+                }
+            }
+            $order->delete();
+        });
+
+        if ($this->openId === $id) {
+            $this->openId = null;
+        }
+        $this->toast(__('Order :number deleted.', ['number' => $order->number]));
     }
 
     public function saveNote(): void

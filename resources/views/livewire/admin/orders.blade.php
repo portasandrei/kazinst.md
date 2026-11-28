@@ -1,5 +1,5 @@
 @php($tones = ['new' => 'ember', 'confirmed' => 'frost', 'shipped' => 'amber', 'completed' => 'moss', 'cancelled' => 'ink'])
-<div>
+<div x-data="{ del: null }" @keydown.escape.window="del = null">
     <x-admin.header title="{{ __('Orders') }}" :subtitle="trans_choice(':count order|:count orders', $orders->total())" />
     <div class="grid gap-6 xl:grid-cols-[1fr_26rem]">
         <div class="adm-card overflow-hidden">
@@ -12,7 +12,7 @@
                     <thead class="border-b border-ink-100 bg-ink-50/60"><tr>
                         <x-admin.th>{{ __('Order') }}</x-admin.th><x-admin.th>{{ __('Customer') }}</x-admin.th>
                         <x-admin.th column="total" :sort-by="$sortBy" :sort-dir="$sortDir" align="right">{{ __('Total') }}</x-admin.th>
-                        <x-admin.th>{{ __('Status') }}</x-admin.th><x-admin.th column="date" :sort-by="$sortBy" :sort-dir="$sortDir">{{ __('Date') }}</x-admin.th>
+                        <x-admin.th>{{ __('Status') }}</x-admin.th><x-admin.th column="date" :sort-by="$sortBy" :sort-dir="$sortDir">{{ __('Date') }}</x-admin.th><th class="w-10"></th>
                     </tr></thead>
                     <tbody class="divide-y divide-ink-100">
                         @forelse ($orders as $o)
@@ -22,9 +22,10 @@
                                 <td class="adm-td text-right font-semibold tabular-nums">{{ format_price($o->total) }}</td>
                                 <td class="adm-td"><x-admin.badge :tone="$tones[$o->status] ?? 'ink'">{{ \App\Models\Order::statuses()[$o->status] ?? $o->status }}</x-admin.badge></td>
                                 <td class="adm-td whitespace-nowrap text-xs text-ink-500">{{ $o->created_at->format('d.m.Y H:i') }}</td>
+                                <td class="adm-td text-right"><button type="button" @click.stop="del = @js(['id' => $o->id, 'number' => $o->number, 'customer' => $o->customer_name, 'total' => format_price($o->total), 'restock' => in_array($o->status, ['new', 'confirmed'], true)])" class="inline-grid size-8 place-items-center rounded-lg text-ink-400 hover:bg-rust-50 hover:text-rust-600" aria-label="{{ __('Delete order :number', ['number' => $o->number]) }}" title="{{ __('Delete') }}"><x-icon name="trash" class="size-4" /></button></td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="px-4 py-12 text-center text-sm text-ink-500">{{ __('No orders yet.') }}</td></tr>
+                            <tr><td colspan="6" class="px-4 py-12 text-center text-sm text-ink-500">{{ __('No orders yet.') }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -62,10 +63,36 @@
                     <label class="label mt-5" for="on">{{ __('Internal note') }}</label>
                     <textarea id="on" wire:model="adminNote" rows="3" class="field"></textarea>
                     <button wire:click="saveNote" class="btn-dark btn-sm mt-2">{{ __('Save note') }}</button>
+                    <button type="button" @click="del = @js(['id' => $current->id, 'number' => $current->number, 'customer' => $current->customer_name, 'total' => format_price($current->total), 'restock' => in_array($current->status, ['new', 'confirmed'], true)])"
+                            class="btn-ghost mt-5 w-full text-rust-600 ring-rust-200 hover:bg-rust-50 hover:ring-rust-400"><x-icon name="trash" class="size-4" /> {{ __('Delete order') }}</button>
                 </div>
             @else
                 <div class="adm-card p-10 text-center text-sm text-ink-500">{{ __('Select an order.') }}</div>
             @endif
         </aside>
+    </div>
+    {{-- Delete confirmation --}}
+    <div x-show="del" x-cloak class="fixed inset-0 z-50 grid place-items-center bg-ink-950/50 p-4" x-transition.opacity @click.self="del = null">
+        <template x-if="del">
+        <div role="alertdialog" aria-modal="true" aria-labelledby="del-title" aria-describedby="del-text"
+             class="w-full max-w-md rounded-2xl bg-white p-6 shadow-[var(--shadow-pop)]"
+             x-init="$nextTick(() => $refs.cancelDelete.focus())">
+            <span class="grid size-11 place-items-center rounded-full bg-rust-50 text-rust-600"><x-icon name="trash" class="size-5" /></span>
+            <h2 id="del-title" class="mt-4 text-lg font-semibold text-ink-950">{{ __('Delete order') }} <span class="font-mono" x-text="del?.number"></span>?</h2>
+            <p id="del-text" class="mt-1 text-sm text-ink-600">
+                <span x-text="del?.customer"></span> · <span class="font-semibold tabular-nums" x-text="del?.total"></span><br>
+                {{ __('The order and its products are removed permanently. This cannot be undone.') }}
+            </p>
+            <label class="mt-4 flex items-start gap-2.5 rounded-xl bg-ink-50 p-3 text-sm text-ink-700">
+                <input type="checkbox" x-model="del.restock" class="mt-0.5 size-4 rounded border-ink-300 text-ember-500">
+                <span>{{ __('Return the products to stock') }}<span class="block text-xs text-ink-500">{{ __('Use this when the goods did not leave the shop (new or confirmed orders).') }}</span></span>
+            </label>
+            <div class="mt-6 grid grid-cols-2 gap-2">
+                <button type="button" x-ref="cancelDelete" @click="del = null" class="btn-ghost h-11">{{ __('Cancel') }}</button>
+                <button type="button" @click="$wire.delete(del.id, del.restock).then(() => del = null)" wire:loading.attr="disabled" wire:target="delete"
+                        class="btn h-11 bg-rust-600 text-white hover:bg-rust-700">{{ __('Delete permanently') }}</button>
+            </div>
+        </div>
+        </template>
     </div>
 </div>
