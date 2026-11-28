@@ -96,8 +96,8 @@ class BlogTest extends ShopTestCase
         $this->seed(BlogSeeder::class); // idempotent
 
         $tree = MenuItem::tree('main');
-        $this->assertSame(['/reduceri', '/kazinst-service', '/blog', '/contacte'], $tree->pluck('url')->all());
-        $this->assertSame(['/punere-in-functiune', '/deservire-tehnica', '/reparatii'], $tree[2]->children->pluck('url')->all());
+        $this->assertSame(['/reduceri', '/blog', '/contacte'], $tree->pluck('url')->all());
+        $this->assertSame(['/punere-in-functiune', '/deservire-tehnica', '/reparatii'], $tree[1]->children->pluck('url')->all());
         $this->assertSame(3, Page::posts()->count());
     }
 }
