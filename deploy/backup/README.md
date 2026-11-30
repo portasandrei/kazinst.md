@@ -9,7 +9,7 @@
 | Backups | `~/backups/db/kazinst1_nou-YYYY-MM-DD.sql.gz` — last 8 weeks kept, mode 600 |
 | Log | `~/backups/db/backup.log` (one line per run: OK or FAILED) |
 | Login | `~/.my-backup.cnf` (mode 600), written from the app's `.env`. Recreate it if the DB password changes. |
-| Alerts | on failure an email goes to info@kazinst.md (`ALERT_TO` in the script) |
+| Alerts | on failure an email goes to portasandrei@kazinst.md (`ALERT_TO` in the script) |
 
 Each run checks the file (`gzip -t` and the `-- Dump completed` footer) before keeping it.
 
@@ -37,7 +37,7 @@ zcat ~/backups/db/kazinst1_nou-YYYY-MM-DD.sql.gz | mysql --defaults-extra-file=$
 | Source | `~/kazinst-nou/storage/app/public` (product images and uploads: 91 MB, 746 files on 01.12.2026) |
 | Backups | `~/backups/media/media-YYYY-MM-DD.tar.gz` — last 4 weeks kept (~85 MB each), mode 600 |
 | Log | `~/backups/media/backup.log` |
-| Alerts | on failure an email goes to info@kazinst.md |
+| Alerts | on failure an email goes to portasandrei@kazinst.md |
 
 Each run checks that the archive can be read and holds as many files as the folder. Not backed up:
 `~/public_html/thumbs` (resized copies, recreated automatically) and `build/` (comes from the code).

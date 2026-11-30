@@ -15,7 +15,7 @@ DB=kazinst1_nou
 KEEP=8                                   # weeks
 DIR="$HOME/backups/db"
 CNF="$HOME/.my-backup.cnf"
-ALERT_TO=${ALERT_TO:-info@kazinst.md}
+ALERT_TO=${ALERT_TO:-portasandrei@kazinst.md}
 FILE="$DIR/$DB-$(date +%F).sql.gz"
 LOG="$DIR/backup.log"
 
@@ -25,8 +25,8 @@ mkdir -p "$DIR"
 fail() {
     echo "$(date '+%F %T') FAILED: $1" >> "$LOG"
     rm -f "$FILE.part"
-    printf 'Subject: [kazinst.md] Database backup FAILED\n\nThe weekly backup of %s failed on %s:\n\n%s\n\nLog: %s\n' \
-        "$DB" "$(date '+%F %T')" "$1" "$LOG" | /usr/sbin/sendmail -t "$ALERT_TO" 2>/dev/null
+    printf 'To: %s\nSubject: [kazinst.md] Database backup FAILED\n\nThe weekly backup of %s failed on %s:\n\n%s\n\nLog: %s\n' \
+        "$ALERT_TO" "$DB" "$(date '+%F %T')" "$1" "$LOG" | /usr/sbin/sendmail -t 2>/dev/null
     exit 1
 }
 

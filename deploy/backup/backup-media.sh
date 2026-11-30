@@ -14,7 +14,7 @@ SRC_PARENT="$HOME/kazinst-nou/storage/app"
 SRC=public
 KEEP=4                                   # weeks
 DIR="$HOME/backups/media"
-ALERT_TO=${ALERT_TO:-info@kazinst.md}
+ALERT_TO=${ALERT_TO:-portasandrei@kazinst.md}
 FILE="$DIR/media-$(date +%F).tar.gz"
 LOG="$DIR/backup.log"
 
@@ -24,8 +24,8 @@ mkdir -p "$DIR"
 fail() {
     echo "$(date '+%F %T') FAILED: $1" >> "$LOG"
     rm -f "$FILE.part"
-    printf 'Subject: [kazinst.md] Images backup FAILED\n\nThe weekly backup of the shop images failed on %s:\n\n%s\n\nLog: %s\n' \
-        "$(date '+%F %T')" "$1" "$LOG" | /usr/sbin/sendmail -t "$ALERT_TO" 2>/dev/null
+    printf 'To: %s\nSubject: [kazinst.md] Images backup FAILED\n\nThe weekly backup of the shop images failed on %s:\n\n%s\n\nLog: %s\n' \
+        "$ALERT_TO" "$(date '+%F %T')" "$1" "$LOG" | /usr/sbin/sendmail -t 2>/dev/null
     exit 1
 }
 
