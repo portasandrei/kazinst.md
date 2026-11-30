@@ -25,7 +25,7 @@ class Page extends Model
 
     protected $attributes = ['type' => self::TYPE_PAGE];
 
-    protected $casts = ['is_home' => 'boolean', 'show_in_menu' => 'boolean', 'seo_noindex' => 'boolean', 'published_at' => 'datetime'];
+    protected $casts = ['is_home' => 'boolean', 'show_in_menu' => 'boolean', 'seo_noindex' => 'boolean', 'published_at' => 'datetime', 'seo_generated' => 'array'];
 
     /** Type labels in the admin language. */
     public static function types(): array

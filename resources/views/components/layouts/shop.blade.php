@@ -36,7 +36,7 @@
     <meta property="og:title" content="{{ $title }}">
     @if ($description)<meta property="og:description" content="{{ str($description)->squish()->limit(200) }}">@endif
     <meta property="og:url" content="{{ $canonical }}">
-    <meta property="og:locale" content="{{ $locale === 'ru' ? 'ru_RU' : 'ro_RO' }}">
+    <meta property="og:locale" content="{{ $locale === 'ru' ? 'ru_MD' : 'ro_MD' }}">
     @if ($image)<meta property="og:image" content="{{ $image }}">@endif
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#900000">
@@ -52,10 +52,23 @@
         'logo' => asset('images/brand/logo.png'),
         'telephone' => $phone,
         'email' => setting('email'),
-        'address' => ['@type' => 'PostalAddress', 'streetAddress' => 'str. Lunca Bâcului 26/1', 'addressLocality' => 'Chișinău', 'addressCountry' => 'MD'],
+        'image' => asset('images/brand/logo.png'),
+        'description' => setting('site_tagline'),
+        'address' => ['@type' => 'PostalAddress', 'streetAddress' => 'str. Lunca Bâcului 26/1', 'addressLocality' => 'Chișinău', 'addressRegion' => 'Chișinău', 'addressCountry' => 'MD'],
+        // Local SEO: the business serves Chișinău and the whole country.
+        'areaServed' => [['@type' => 'City', 'name' => 'Chișinău'], ['@type' => 'Country', 'name' => 'Moldova']],
         'openingHours' => ['Mo-Fr 08:00-18:00', 'Sa 08:00-14:00'],
         'priceRange' => 'MDL',
+        'currenciesAccepted' => 'MDL',
+        'paymentAccepted' => 'Cash, Card',
+        'sameAs' => array_values(array_filter([setting('facebook_url'), setting('instagram_url'), setting('telegram_url')])),
+        'contactPoint' => array_values(array_filter([
+            ['@type' => 'ContactPoint', 'telephone' => $phone, 'contactType' => 'sales', 'areaServed' => 'MD', 'availableLanguage' => ['ro', 'ru']],
+            setting('phone_service') ? ['@type' => 'ContactPoint', 'telephone' => setting('phone_service'), 'contactType' => 'technical support', 'areaServed' => 'MD', 'availableLanguage' => ['ro', 'ru']] : null,
+        ])),
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+    <meta name="geo.region" content="MD-CU">
+    <meta name="geo.placename" content="Chișinău">
     {{ $head ?? '' }}
 </head>
 <body class="min-h-screen">

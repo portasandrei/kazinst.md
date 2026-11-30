@@ -22,7 +22,7 @@ class Category extends Model
 
     protected $guarded = ['id'];
 
-    protected $casts = ['is_visible' => 'boolean'];
+    protected $casts = ['is_visible' => 'boolean', 'seo_generated' => 'array'];
 
     public int $product_count = 0;
 

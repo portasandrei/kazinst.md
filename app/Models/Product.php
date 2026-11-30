@@ -20,6 +20,7 @@ class Product extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
+        'seo_generated' => 'array',
         'regular_price' => 'decimal:2',
         'sale_price' => 'decimal:2',
         'price' => 'decimal:2',
