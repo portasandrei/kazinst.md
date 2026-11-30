@@ -49,6 +49,11 @@ class Product extends Model
             }
         });
         static::saved(fn () => Category::flushTree());
+        static::updated(function (Product $p) {
+            if ($p->wasChanged('slug') && $p->getOriginal('slug')) {
+                $p->redirectOldSlug((string) $p->getOriginal('slug'));
+            }
+        });
     }
 
     // ---------- Relations ----------
@@ -175,6 +180,23 @@ class Product extends Model
         $cat = $this->canonicalCategory();
 
         return localized_url('produs/'.($cat ? $cat->path().'/' : '').$this->slug, $locale);
+    }
+
+    /** 301 from the old URL (every locale) to the new one after a slug change, so links and Google keep working. */
+    public function redirectOldSlug(string $old): void
+    {
+        $root = rtrim(url('/'), '/');
+        foreach (config('shop.locales') as $locale) {
+            $to = '/'.ltrim(substr($this->url($locale), strlen($root)), '/');
+            $from = preg_replace('#/[^/]+$#', '/'.$old, $to);
+            if ($from === $to) {
+                continue;
+            }
+            Redirect::where('from', $to)->delete(); // the new URL must not redirect away
+            Redirect::updateOrCreate(['from' => $from], ['to' => $to, 'code' => 301]);
+            Redirect::where('to', $from)->update(['to' => $to]); // older redirects: no chains
+        }
+        Cache::forget('redirects');
     }
 
     public function imageUrl(int $width = 600): string
