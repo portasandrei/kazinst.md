@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Category;
 use App\Models\Page;
 use App\Models\Product;
+use App\Support\SeoContent;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -39,6 +40,7 @@ class GenerateSeo extends Command
     {
         $locale = app()->getLocale();
         $counts = ['products' => 0, 'categories' => 0, 'pages' => 0];
+        SeoContent::flush(); // counts, prices and brands as they are now
 
         Product::with(['attributeValues.attribute', 'primaryCategory', 'categories'])->chunkById(200, function ($products) use (&$counts) {
             foreach ($products as $product) {
@@ -170,60 +172,26 @@ class GenerateSeo extends Command
 
     private function forCategory(Category $c, string $locale): ?array
     {
-        $tree = Category::tree();
-        $node = $tree[$c->id] ?? null;
-        $count = (int) ($node?->product_count ?? 0);
-        $name = $this->clean((string) $c->getTranslation('name', $locale));
-        if ($name === '') {
+        $full = $this->clean(SeoContent::categoryPhrase($c, $locale)); // search phrase, e.g. "Centrale termice pe gaz"
+        if ($full === '') {
             return null;
         }
-        $parent = $c->parent_id && isset($tree[$c->parent_id]) ? $this->clean((string) $tree[$c->parent_id]->getTranslation('name', $locale)) : null;
-        // "Electrice" alone says little: qualify sub-categories with their parent ("Boilere electrice").
-        $full = $parent && mb_strlen($name) < 14 && ! Str::contains(mb_strtolower($name), mb_strtolower($parent))
-            ? $parent.' '.mb_strtolower($name) : $name;
-
-        $brands = $this->categoryBrands($c);
-        $from = $this->priceFrom($c);
+        $stats = SeoContent::categoryStats($c);
+        $count = $stats['count'];
+        $brands = $stats['brands'];
+        $from = $stats['min'] ? format_price($stats['min']) : null;
 
         $title = $locale === 'ru'
-            ? $this->fit([$full.' в Кишинёве — цены'.($brands ? ', '.implode(', ', array_slice($brands, 0, 2)) : ''), $full.' в Кишинёве — цены', $full.' — Kazinst'])
-            : $this->fit([$full.' în Chișinău — prețuri'.($brands ? ', '.implode(', ', array_slice($brands, 0, 2)) : ''), $full.' în Chișinău — prețuri', $full.' — Kazinst']);
+            ? $this->fit([$full.' в Кишинёве — цены'.($brands ? ', '.implode(', ', array_slice($brands, 0, 2)) : ''), $full.' в Кишинёве — цены', $full.' купить в Кишинёве', $full.' — Kazinst'])
+            : $this->fit([$full.' în Chișinău — prețuri'.($brands ? ', '.implode(', ', array_slice($brands, 0, 2)) : ''), $full.' în Chișinău — prețuri', $full.' în Chișinău', $full.' — Kazinst']);
 
         $brandText = $brands ? implode(', ', array_slice($brands, 0, 3)) : null;
+        $installed = SeoContent::isInstalled($c);
         $desc = $locale === 'ru'
-            ? trim(($count ? $count.' '.$this->ruModels($count) : 'Модели').' — '.mb_strtolower($full).($brandText ? " {$brandText}" : '').($from ? " от {$from}" : '').'. Купите в Kazinst, Кишинёв: доставка по Молдове, гарантия, монтаж.')
-            : trim(($count ? "{$count} modele de " : 'Modele de ').mb_strtolower($full).($brandText ? " {$brandText}" : '').($from ? " de la {$from}" : '').'. Cumpără la Kazinst, Chișinău: livrare în Moldova, garanție, montaj.');
+            ? trim($full.($brandText ? " {$brandText}" : '').($count ? ': '.$count.' '.$this->ruModels($count) : '').($from ? " от {$from}" : '').'. Купите в Kazinst, Кишинёв: доставка по Молдове, гарантия'.($installed ? ', монтаж' : '').'.')
+            : trim($full.($brandText ? " {$brandText}" : '').($count ? ": {$count} ".($count === 1 ? 'model' : 'modele') : '').($from ? " de la {$from}" : '').'. Cumpără la Kazinst, Chișinău: livrare în Moldova, garanție'.($installed ? ', montaj' : '').'.');
 
         return [$title, $this->limit($desc, self::DESC_MAX)];
-    }
-
-    /** @return list<string> */
-    private function categoryBrands(Category $c): array
-    {
-        $root = $c;
-        $tree = Category::tree();
-        while ($root->parent_id && isset($tree[$root->parent_id])) {
-            $root = $tree[$root->parent_id];
-        }
-        if ($root->id !== $c->id) {
-            // Brands of this sub-category's own products.
-            return Product::published()->inCategories($c->descendantIds())
-                ->with('attributeValues.attribute')->limit(300)->get()
-                ->flatMap(fn ($p) => $p->attributeValues->filter(fn ($v) => $v->attribute && ($v->attribute->slug === 'brand' || str_starts_with($v->attribute->slug, 'producator'))))
-                ->map(fn ($v) => (string) $v->getTranslation('value', 'ro'))
-                ->reject(fn ($b) => in_array(mb_strtolower($b), ['altele', 'other'], true))
-                ->countBy()->sortDesc()->keys()->take(3)->all();
-        }
-
-        return collect(Category::menuBrands()[$c->id] ?? [])->pluck('name')
-            ->reject(fn ($b) => in_array(mb_strtolower($b), ['altele', 'other'], true))->take(3)->values()->all();
-    }
-
-    private function priceFrom(Category $c): ?string
-    {
-        $min = Product::published()->inCategories($c->descendantIds())->where('price', '>', 0)->min('price');
-
-        return $min ? format_price($min) : null;
     }
 
     /* --------------------------------------------------------------------- pages */

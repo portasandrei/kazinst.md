@@ -31,6 +31,7 @@ return [
     'price_on_request' => 'Preț la cerere',
     'sale' => 'Reducere',
     'specs' => 'Caracteristici',
+    'faq' => 'Întrebări frecvente',
     'description' => 'Descriere',
     'similar' => 'Produse similare',
     'complementary' => 'Completează sistemul',

@@ -6,12 +6,14 @@
     $specs = $p->attributeValues->groupBy(fn ($v) => $v->attribute?->name)
         ->map(fn ($vals) => $vals->pluck('value')->implode(', '))
         ->merge($p->specs->mapWithKeys(fn ($s) => [$s->name => $s->value]));
+    $faq = \App\Support\SeoContent::productFaq($p);
 @endphp
 <x-layouts.shop :title="$p->metaTitle()" :description="$p->metaDescription()" :canonical="$p->url()" og-type="product"
     :alternates="collect(config('shop.locales'))->mapWithKeys(fn ($l) => [$l => $p->url($l)])->all()"
     :noindex="$p->seo_noindex" :image="$p->image ? media_url($p->image, 1200) : null">
     <x-slot:head>
         <script type="application/ld+json">{!! json_encode($p->jsonLd(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+        <script type="application/ld+json">{!! json_encode(\App\Support\SeoContent::faqJsonLd($faq), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
         @if ($p->image)<link rel="preload" as="image" href="{{ media_url($p->image, 800) }}" fetchpriority="high">@endif
     </x-slot:head>
 
@@ -147,6 +149,8 @@
                 <div class="prose-kz mt-4">{!! rich_html($p->description) !!}</div>
             </section>
         @endif
+
+        <x-faq :items="$faq" class="mt-14" />
 
         <x-product-rail :title="__('shop.upsells')" :products="$upsells" />
         <x-product-rail :title="__('shop.complementary')" :subtitle="__('shop.complementary_sub')" :products="$complementary" />

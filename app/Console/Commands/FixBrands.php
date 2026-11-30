@@ -81,6 +81,7 @@ class FixBrands extends Command
             Category::flushTree();
             Cache::forget('menu-brands');
             Cache::forget('sitemap.xml');
+            \App\Support\SeoContent::flush();
         }
         $this->info(($this->option('dry-run') ? 'Would fix ' : 'Fixed ').count($changes).' products.');
 

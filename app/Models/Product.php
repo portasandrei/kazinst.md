@@ -213,14 +213,18 @@ class Product extends Model
             'onbackorder' => 'https://schema.org/BackOrder',
             default => 'https://schema.org/InStock',
         };
-        $brand = $this->attributeValues->first(fn ($v) => str_starts_with($v->attribute?->slug ?? '', 'producator'));
+        $brand = $this->attributeValues->first(fn ($v) => \App\Support\SeoContent::isBrandAttribute($v->attribute?->slug)
+            && ! in_array(mb_strtolower((string) $v->value), ['altele', 'other', 'другие'], true));
+        $images = collect([$this->image])->filter()->concat($this->images->pluck('path'))->unique()
+            ->take(6)->map(fn ($path) => media_url($path, 1200))->values()->all();
 
         return array_filter([
             '@context' => 'https://schema.org',
             '@type' => 'Product',
             'name' => $this->name,
             'sku' => $this->sku,
-            'image' => $this->image ? [media_url($this->image, 1200)] : null,
+            'url' => $this->url(),
+            'image' => $images ?: null,
             'description' => $this->metaDescription(),
             'brand' => $brand ? ['@type' => 'Brand', 'name' => $brand->value] : null,
             'category' => $this->canonicalCategory()?->name,

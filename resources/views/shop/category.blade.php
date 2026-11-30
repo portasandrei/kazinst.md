@@ -2,6 +2,8 @@
     $crumbs = $category->ancestors()->map(fn ($c) => [$c->name, $c->url()])->push([$category->name, null])->all();
     $page = (int) request('page', 1);
     $filtered = request()->hasAny(['f', 'sort', 'min', 'max', 'stoc', 'q']);
+    $seoText = $page === 1 && ! $filtered;
+    $faq = $seoText ? \App\Support\SeoContent::categoryFaq($category) : [];
 @endphp
 <x-layouts.shop
     :title="$category->metaTitle().($page > 1 ? ' — '.$page : '')"
@@ -10,11 +12,16 @@
     :alternates="collect(config('shop.locales'))->mapWithKeys(fn ($l) => [$l => $category->url($l)])->all()"
     :noindex="$filtered"
     :image="$category->image ? media_url($category->image, 1200) : null">
+    @if ($faq)
+        <x-slot:head>
+            <script type="application/ld+json">{!! json_encode(\App\Support\SeoContent::faqJsonLd($faq), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+        </x-slot:head>
+    @endif
 
     <div class="container-x pt-6">
         <x-breadcrumbs :items="$crumbs" />
         <div class="mt-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <h1 class="text-[1.75rem] font-bold leading-tight text-ink-950 sm:text-4xl">{{ $category->name }}</h1>
+            <h1 class="text-[1.75rem] font-bold leading-tight text-ink-950 sm:text-4xl">{{ \App\Support\SeoContent::categoryPhrase($category) }}</h1>
         </div>
 
         @if ($children->isNotEmpty())
@@ -37,8 +44,15 @@
             <livewire:shop.product-browser :category-id="$category->id" />
         </div>
 
-        @if ($category->description && $page === 1)
-            <section class="prose-kz mt-14 max-w-3xl border-t border-ink-200 pt-10">{!! rich_html($category->description) !!}</section>
+        @if ($seoText)
+            @if ($category->description)
+                <section class="prose-kz mt-14 max-w-3xl border-t border-ink-200 pt-10">{!! rich_html($category->description) !!}</section>
+            @elseif ($intro = \App\Support\SeoContent::categoryIntro($category))
+                <section class="mt-14 max-w-3xl border-t border-ink-200 pt-10">
+                    <p class="leading-relaxed text-ink-700">{{ $intro }}</p>
+                </section>
+            @endif
+            <x-faq :items="$faq" class="mt-10" />
         @endif
     </div>
 </x-layouts.shop>

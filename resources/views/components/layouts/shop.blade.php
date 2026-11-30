@@ -201,7 +201,7 @@
                         @php($brands = collect($menuBrands[$root->id] ?? [])->reject(fn ($b) => in_array(mb_strtolower($b['name']), ['altele', 'other', 'другие'], true)))
                         <section x-show="active === {{ $root->id }}" @if (! $loop->first) x-cloak @endif aria-label="{{ $root->name }}">
                             <div class="mb-4 flex items-baseline justify-between gap-4">
-                                <h2 class="text-lg font-semibold text-ink-950">{{ $root->name }}</h2>
+                                <p class="font-display text-lg font-semibold text-ink-950">{{ $root->name }}</p>
                                 <a href="{{ $root->url() }}" class="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-ember-700 hover:text-ember-800">
                                     {{ __('shop.view_all') }} <span class="font-normal text-ink-400">({{ $root->product_count }})</span> <x-icon name="arrow-right" class="size-4" />
                                 </a>
@@ -312,7 +312,7 @@
             </div>
         </div>
         <div>
-            <h2 class="font-sans text-sm font-semibold tracking-normal text-white" style="font-family: var(--font-sans)">{{ __('shop.catalog') }}</h2>
+            <p class="font-sans text-sm font-semibold tracking-normal text-white" style="font-family: var(--font-sans)">{{ __('shop.catalog') }}</p>
             <ul class="mt-3 text-sm sm:mt-4 sm:space-y-2">
                 @foreach ($roots->take(8) as $root)
                     <li><a href="{{ $root->url() }}" class="block py-2 hover:text-white sm:inline sm:py-0">{{ $root->name }}</a></li>
@@ -320,7 +320,7 @@
             </ul>
         </div>
         <div>
-            <h2 class="text-sm font-semibold text-white" style="font-family: var(--font-sans); letter-spacing: 0">Kazinst</h2>
+            <p class="text-sm font-semibold text-white" style="font-family: var(--font-sans); letter-spacing: 0">Kazinst</p>
             <ul class="mt-3 text-sm sm:mt-4 sm:space-y-2">
                 @foreach (\App\Models\MenuItem::for('main')->whereNull('parent_id')->concat(\App\Models\MenuItem::for('footer'))->unique('url') as $item)
                     <li><a href="{{ $item->href() }}" class="block py-2 hover:text-white sm:inline sm:py-0">{{ $item->label }}</a></li>
@@ -328,7 +328,7 @@
             </ul>
         </div>
         <div>
-            <h2 class="text-sm font-semibold text-white" style="font-family: var(--font-sans); letter-spacing: 0">{{ __('shop.contacts') }}</h2>
+            <p class="text-sm font-semibold text-white" style="font-family: var(--font-sans); letter-spacing: 0">{{ __('shop.contacts') }}</p>
             <ul class="mt-3 space-y-1 text-sm sm:mt-4 sm:space-y-3">
                 @foreach (array_filter([setting('phone_main'), setting('phone_mobile'), setting('phone_service')]) as $ph)
                     <li><a href="{{ tel_href($ph) }}" class="flex items-center gap-2 py-1.5 font-medium text-white tabular-nums hover:text-ember-300 sm:py-0"><x-icon name="phone" class="size-4 text-ember-400" />{{ $ph }}</a></li>
