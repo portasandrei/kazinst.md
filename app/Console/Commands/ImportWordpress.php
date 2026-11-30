@@ -63,6 +63,9 @@ class ImportWordpress extends Command
             $this->copyImages($dir.'/uploads');
         }
 
+        // WooCommerce had wrong brand tags (e.g. E.C.A boilers tagged Viessmann): correct them from the names.
+        $this->call('kazinst:fix-brands');
+
         Cache::flush();
         $this->info('Done: '.Product::count().' products, '.Category::count().' categories, '.Page::count().' pages.');
 
