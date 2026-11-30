@@ -455,5 +455,9 @@
     "TikTok URL": "URL TikTok",
     "Telegram URL (also the Telegram contact button)": "URL Telegram (și butonul de contact Telegram)",
     "WhatsApp number (empty = no WhatsApp button)": "Număr WhatsApp (gol = fără buton WhatsApp)",
-    "Viber number (empty = no Viber button)": "Număr Viber (gol = fără buton Viber)"
+    "Viber number (empty = no Viber button)": "Număr Viber (gol = fără buton Viber)",
+    "Showing": "Afișate",
+    "to": "–",
+    "of": "din",
+    "results": "rezultate"
 }

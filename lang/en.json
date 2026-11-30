@@ -455,5 +455,9 @@
     "TikTok URL": "TikTok URL",
     "Telegram URL (also the Telegram contact button)": "Telegram URL (also the Telegram contact button)",
     "WhatsApp number (empty = no WhatsApp button)": "WhatsApp number (empty = no WhatsApp button)",
-    "Viber number (empty = no Viber button)": "Viber number (empty = no Viber button)"
+    "Viber number (empty = no Viber button)": "Viber number (empty = no Viber button)",
+    "Showing": "Showing",
+    "to": "to",
+    "of": "of",
+    "results": "results"
 }

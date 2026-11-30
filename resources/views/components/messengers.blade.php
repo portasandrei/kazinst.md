@@ -17,7 +17,7 @@
                    'hover:bg-ink-100' => $variant === 'plain',
                ])
                aria-label="{{ $label }}" title="{{ $label }}">
-                <span class="grid size-7 shrink-0 place-items-center rounded-full text-white" style="background: {{ $color }}"><x-icon :name="$icon" class="size-4" /></span>
+                <span class="grid size-7 shrink-0 place-items-center rounded-full bg-white"><x-brand-icon :name="$icon" class="size-[1.15rem]" /></span>
                 @if ($labels)<span>{{ $label }}</span>@endif
             </a>
         @endforeach

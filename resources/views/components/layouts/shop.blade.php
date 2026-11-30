@@ -307,7 +307,7 @@
             <p class="mt-4 max-w-xs text-sm leading-relaxed">{{ __('shop.footer_about') }}</p>
             <div class="mt-5 flex gap-2">
                 @foreach (social_links() as $label => [$url, $icon])
-                    <a href="{{ $url }}" target="_blank" rel="noopener" class="grid size-11 place-items-center rounded-full bg-white/10 text-white transition hover:bg-ember-500" aria-label="{{ $label }}" title="{{ $label }}"><x-icon :name="$icon" class="size-4" /></a>
+                    <a href="{{ $url }}" target="_blank" rel="noopener" class="grid size-11 place-items-center rounded-full bg-white transition hover:scale-105" aria-label="{{ $label }}" title="{{ $label }}"><x-brand-icon :name="$icon" class="size-6" /></a>
                 @endforeach
             </div>
         </div>

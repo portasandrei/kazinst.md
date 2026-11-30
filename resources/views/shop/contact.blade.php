@@ -62,8 +62,8 @@
                                 @foreach ($socials as $label => [$url, $icon, $color])
                                     <li>
                                         <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ $label }}" title="{{ $label }}"
-                                           class="grid size-12 place-items-center rounded-full text-white shadow-sm transition hover:scale-105 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2"
-                                           style="background-color: {{ $color }}; outline-color: {{ $color }}"><x-icon :name="$icon" class="size-6" /></a>
+                                           class="grid size-12 place-items-center rounded-full bg-white shadow-sm ring-1 ring-ink-200 transition hover:scale-105 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2"
+                                           style="outline-color: {{ $color }}"><x-brand-icon :name="$icon" class="size-7" /></a>
                                     </li>
                                 @endforeach
                             </ul>
