@@ -61,7 +61,7 @@
         'priceRange' => 'MDL',
         'currenciesAccepted' => 'MDL',
         'paymentAccepted' => 'Cash, Card',
-        'sameAs' => array_values(array_filter([setting('facebook_url'), setting('instagram_url'), setting('telegram_url')])),
+        'sameAs' => array_values(array_filter([setting('facebook_url'), setting('instagram_url'), setting('tiktok_url'), setting('telegram_url')])),
         'contactPoint' => array_values(array_filter([
             ['@type' => 'ContactPoint', 'telephone' => $phone, 'contactType' => 'sales', 'areaServed' => 'MD', 'availableLanguage' => ['ro', 'ru']],
             setting('phone_service') ? ['@type' => 'ContactPoint', 'telephone' => setting('phone_service'), 'contactType' => 'technical support', 'areaServed' => 'MD', 'availableLanguage' => ['ro', 'ru']] : null,
@@ -118,6 +118,7 @@
                 <span class="grid size-8 place-items-center rounded-full bg-ember-50 text-ember-600"><x-icon name="phone" class="size-4" /></span>
                 <span class="leading-tight"><span class="block text-[0.7rem] text-ink-500">{{ __('shop.call_us') }}</span><span class="text-sm font-semibold tabular-nums">{{ $phone }}</span></span>
             </a>
+            <x-messengers variant="plain" :labels="false" class="hidden gap-0 xl:flex" />
             <a href="{{ tel_href($phone) }}" class="grid size-11 place-items-center rounded-full hover:bg-ink-100 xl:hidden" aria-label="{{ __('shop.call_us') }}"><x-icon name="phone" class="size-[1.3rem]" /></a>
             <livewire:shop.cart-counter />
         </div>
@@ -286,6 +287,7 @@
                     @endforeach
                 </div>
                 <a href="{{ tel_href($phone) }}" class="btn-primary w-full"><x-icon name="phone" class="size-4" /> {{ $phone }}</a>
+                <x-messengers class="mt-2 grid grid-cols-3 gap-2 [&>a]:gap-1 [&>a]:px-1 [&>a]:text-[0.8rem]" />
             </div>
         </div>
     </div>
@@ -304,10 +306,8 @@
             </a>
             <p class="mt-4 max-w-xs text-sm leading-relaxed">{{ __('shop.footer_about') }}</p>
             <div class="mt-5 flex gap-2">
-                @foreach ([['facebook_url', 'facebook', 'Facebook'], ['instagram_url', 'instagram', 'Instagram'], ['telegram_url', 'telegram', 'Telegram']] as [$key, $icon, $label])
-                    @if ($url = setting($key))
-                        <a href="{{ $url }}" target="_blank" rel="noopener" class="grid size-9 place-items-center rounded-full bg-white/10 text-white transition hover:bg-ember-500" aria-label="{{ $label }}"><x-icon :name="$icon" class="size-4" /></a>
-                    @endif
+                @foreach (social_links() as $label => [$url, $icon])
+                    <a href="{{ $url }}" target="_blank" rel="noopener" class="grid size-11 place-items-center rounded-full bg-white/10 text-white transition hover:bg-ember-500" aria-label="{{ $label }}" title="{{ $label }}"><x-icon :name="$icon" class="size-4" /></a>
                 @endforeach
             </div>
         </div>
@@ -333,6 +333,7 @@
                 @foreach (array_filter([setting('phone_main'), setting('phone_mobile'), setting('phone_service')]) as $ph)
                     <li><a href="{{ tel_href($ph) }}" class="flex items-center gap-2 py-1.5 font-medium text-white tabular-nums hover:text-ember-300 sm:py-0"><x-icon name="phone" class="size-4 text-ember-400" />{{ $ph }}</a></li>
                 @endforeach
+                <li><x-messengers variant="dark" :labels="false" class="gap-1.5 py-1" /></li>
                 <li><a href="mailto:{{ setting('email') }}" class="flex items-start gap-2 py-1.5 hover:text-white sm:py-0"><x-icon name="mail" class="mt-0.5 size-4 shrink-0 text-ember-400" />{{ setting('email') }}</a></li>
                 <li class="flex items-start gap-2 py-1.5 sm:py-0"><x-icon name="pin" class="mt-0.5 size-4 shrink-0 text-ember-400" />{{ setting_localized('address') }}</li>
                 <li class="flex items-start gap-2 py-1.5 sm:py-0"><x-icon name="clock" class="mt-0.5 size-4 shrink-0 text-ember-400" /><span>{{ working_hours_html() }}</span></li>

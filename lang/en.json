@@ -451,5 +451,9 @@
     "· SKU": "· SKU",
     "· updated": "· updated",
     "— (root)": "— (root)",
-    "— untitled —": "— untitled —"
+    "— untitled —": "— untitled —",
+    "TikTok URL": "TikTok URL",
+    "Telegram URL (also the Telegram contact button)": "Telegram URL (also the Telegram contact button)",
+    "WhatsApp number (empty = no WhatsApp button)": "WhatsApp number (empty = no WhatsApp button)",
+    "Viber number (empty = no Viber button)": "Viber number (empty = no Viber button)"
 }

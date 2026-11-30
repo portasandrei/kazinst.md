@@ -104,6 +104,38 @@ if (! function_exists('tel_href')) {
     }
 }
 
+if (! function_exists('messenger_links')) {
+    /**
+     * "Write to us" buttons next to the phone numbers: label => [url, icon, brand colour]. Empty settings are skipped.
+     *
+     * @return array<string, array{0:string,1:string,2:string}>
+     */
+    function messenger_links(): array
+    {
+        $digits = fn (?string $phone) => preg_replace('/\D/', '', (string) $phone);
+        $wa = $digits(setting('whatsapp_phone'));
+        $viber = $digits(setting('viber_phone'));
+
+        return array_filter([
+            'WhatsApp' => $wa ? ['https://wa.me/'.$wa, 'whatsapp', '#25d366'] : null,
+            'Viber' => $viber ? ['viber://chat?number=%2B'.$viber, 'viber', '#7360f2'] : null,
+            'Telegram' => setting('telegram_url') ? [setting('telegram_url'), 'telegram', '#229ed9'] : null,
+        ]);
+    }
+}
+
+if (! function_exists('social_links')) {
+    /** Social profiles: label => [url, icon, brand colour]. Empty settings are skipped. */
+    function social_links(): array
+    {
+        return array_filter([
+            'Facebook' => setting('facebook_url') ? [setting('facebook_url'), 'facebook', '#1877f2'] : null,
+            'Instagram' => setting('instagram_url') ? [setting('instagram_url'), 'instagram', '#e1306c'] : null,
+            'TikTok' => setting('tiktok_url') ? [setting('tiktok_url'), 'tiktok', '#111111'] : null,
+        ]);
+    }
+}
+
 if (! function_exists('site_path')) {
     /**
      * Root-relative path ("/storage/x.png") prefixed with the folder the app runs in,

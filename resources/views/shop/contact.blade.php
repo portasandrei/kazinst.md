@@ -3,11 +3,7 @@
     $address = setting_localized('address');
     $hours = working_hours_lines();
     // label => [url, icon, brand colour]
-    $socials = array_filter([
-        'Facebook' => [setting('facebook_url'), 'facebook', '#1877f2'],
-        'Instagram' => [setting('instagram_url'), 'instagram', '#e1306c'],
-        'Telegram' => [setting('telegram_url'), 'telegram', '#229ed9'],
-    ], fn ($s) => filled($s[0]));
+    $socials = social_links();
 @endphp
 <x-layouts.shop :title="$page->metaTitle()" :description="$page->metaDescription()" :canonical="$page->url()"
     :alternates="collect(config('shop.locales'))->mapWithKeys(fn ($l) => [$l => $page->url($l)])->all()" :noindex="$page->seo_noindex">
@@ -27,6 +23,7 @@
                                 <li><a href="{{ tel_href($ph) }}" class="text-lg font-semibold tabular-nums hover:text-ember-300">{{ $ph }}</a></li>
                             @endforeach
                         </ul>
+                        <x-messengers variant="dark" class="mt-4" />
                     </div>
                 @endif
                 <div class="space-y-5 rounded-[var(--radius-card)] bg-white p-6 ring-1 ring-ink-200/70">

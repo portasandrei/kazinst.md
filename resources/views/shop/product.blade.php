@@ -121,6 +121,7 @@
                         <li class="flex items-center gap-2.5"><x-icon name="truck" class="size-4 text-ember-600" />{{ __('shop.free_delivery', ['sum' => format_price(setting('free_delivery_from', 3000))]) }}</li>
                         <li class="flex items-center gap-2.5"><x-icon name="wrench" class="size-4 text-ember-600" />{{ __('shop.lead_types.installation') }} · {{ __('shop.lead_types.service') }}</li>
                         <li class="flex items-center gap-2.5"><x-icon name="phone" class="size-4 text-ember-600" /><a href="{{ tel_href(setting('phone_main')) }}" class="font-semibold tabular-nums hover:text-ember-700">{{ setting('phone_main') }}</a></li>
+                        <li><x-messengers class="gap-1.5" /></li>
                     </ul>
                 </div>
 

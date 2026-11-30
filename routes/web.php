@@ -72,3 +72,7 @@ $storefront = function () {
 
 Route::middleware('locale:ru')->prefix('ru')->name('ru.')->group($storefront);
 Route::middleware('locale:ro')->group($storefront);
+
+// Unknown multi-segment URLs (old WordPress paths) still pass through the web middleware, so admin
+// redirects (HandleRedirects) apply to them before the 404.
+Route::fallback(fn () => abort(404));

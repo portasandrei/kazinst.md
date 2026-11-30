@@ -1,0 +1,5 @@
+# The shop was tested at https://kazinst.md/nou before going live at the root: send old /nou links there.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ https://kazinst.md/$1 [L,R=301]
+</IfModule>
