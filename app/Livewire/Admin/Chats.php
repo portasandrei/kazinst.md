@@ -4,6 +4,8 @@ namespace App\Livewire\Admin;
 
 use App\Models\ChatMessage;
 use App\Models\ChatSession;
+use App\Models\Lead;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\WithPagination;
@@ -80,6 +82,22 @@ class Chats extends AdminComponent
             'operator_active' => $active, 'operator_id' => $active ? $this->user()->id : null,
         ])->save();
         $this->toast($active ? __('The AI is paused; you answer this chat.') : __('The AI answers this chat again.'));
+    }
+
+    /** Deletes a conversation and its messages. A lead created from it is kept (only the link is removed). */
+    public function delete(string $id): void
+    {
+        $session = ChatSession::findOrFail($id);
+        DB::transaction(function () use ($session) {
+            Lead::where('chat_session_id', $session->id)->update(['chat_session_id' => null]);
+            $session->messages()->delete();
+            $session->delete();
+        });
+        if ($this->openId === $id) {
+            $this->openId = null;
+            $this->reply = '';
+        }
+        $this->toast(__('Conversation deleted.'));
     }
 
     /** Polled every few seconds: new visitor messages in the open chat count as read. */

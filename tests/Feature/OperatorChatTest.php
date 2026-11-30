@@ -7,6 +7,7 @@ use App\Livewire\Admin\Chats;
 use App\Livewire\Shop\ChatWidget;
 use App\Models\ChatMessage;
 use App\Models\ChatSession;
+use App\Models\Lead;
 use App\Models\Setting;
 use Livewire\Livewire;
 
@@ -74,5 +75,19 @@ class OperatorChatTest extends ShopTestCase
 
         Livewire::actingAs($user)->test(Chats::class)->set('chatName', 'Maria de la Kazinst')->call('saveChatName');
         $this->assertSame('Maria de la Kazinst', $user->fresh()->chatDisplayName());
+    }
+
+    public function test_admin_deletes_a_conversation_and_keeps_its_lead(): void
+    {
+        $session = ChatSession::create(['locale' => 'ro', 'message_count' => 1]);
+        ChatMessage::create(['chat_session_id' => $session->id, 'role' => 'user', 'content' => 'Salut']);
+        $lead = Lead::create(['name' => 'Ion', 'phone' => '+37369123456', 'type' => 'consultation', 'source' => 'chat', 'chat_session_id' => $session->id]);
+
+        Livewire::actingAs($this->user(Role::Manager))->test(Chats::class)
+            ->call('open', $session->id)->call('delete', $session->id)->assertSet('openId', null);
+
+        $this->assertNull(ChatSession::find($session->id));
+        $this->assertSame(0, ChatMessage::count());
+        $this->assertNull($lead->fresh()->chat_session_id);
     }
 }

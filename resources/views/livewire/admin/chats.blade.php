@@ -1,4 +1,4 @@
-<div wire:poll.5s.visible="refresh">
+<div wire:poll.5s.visible="refresh" x-data="{ del: null }" @keydown.escape.window="del = null">
     <x-admin.header title="{{ __('Chat conversations') }}" subtitle="{{ __('Conversations with the AI assistant. Reply to answer a visitor yourself.') }}" />
     @unless ($aiEnabled)
         <div class="mb-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-ink-800 ring-1 ring-amber-600/20">
@@ -31,6 +31,7 @@
                         </div>
                         @if ($s->operator_active)<x-admin.badge tone="amber">{{ __('Person') }}</x-admin.badge>@endif
                         @if ($s->lead)<x-admin.badge tone="moss">Lead</x-admin.badge>@endif
+                        <button type="button" @click.stop="del = @js(['id' => $s->id, 'name' => $s->displayName(), 'count' => trans_choice(':count message|:count messages', $s->messages_count), 'lead' => (bool) $s->lead])" class="grid size-8 shrink-0 place-items-center rounded-lg text-ink-400 hover:bg-rust-50 hover:text-rust-600" aria-label="{{ __('Delete conversation') }}" title="{{ __('Delete') }}"><x-icon name="trash" class="size-4" /></button>
                         <div class="shrink-0 text-right text-xs text-ink-500">{{ trans_choice(':count message|:count messages', $s->messages_count) }}<br>{{ $s->updated_at->diffForHumans() }}</div>
                     </li>
                 @empty
@@ -99,6 +100,7 @@
                         </div>
                     </form>
 
+                    <button type="button" @click="del = @js(['id' => $current->id, 'name' => $current->displayName(), 'count' => trans_choice(':count message|:count messages', $current->messages->count()), 'lead' => (bool) $current->lead])" class="btn-ghost mt-4 w-full text-rust-600 ring-rust-200 hover:bg-rust-50 hover:ring-rust-400"><x-icon name="trash" class="size-4" /> {{ __('Delete conversation') }}</button>
                     @if ($current->lead)
                         <a href="{{ route('admin.leads', ['search' => $current->lead->phone]) }}" wire:navigate class="btn-ghost mt-4 w-full">{{ __('Open the lead (:phone)', ['phone' => $current->lead->phone]) }}</a>
                     @endif
@@ -107,5 +109,26 @@
                 <div class="adm-card p-10 text-center text-sm text-ink-500">{{ __('Select a conversation.') }}</div>
             @endif
         </aside>
+    </div>
+
+    {{-- Delete confirmation --}}
+    <div x-show="del" x-cloak class="fixed inset-0 z-50 grid place-items-center bg-ink-950/50 p-4" x-transition.opacity @click.self="del = null">
+        <template x-if="del">
+            <div role="alertdialog" aria-modal="true" aria-labelledby="del-chat-title" aria-describedby="del-chat-text"
+                 class="w-full max-w-md rounded-2xl bg-white p-6 shadow-[var(--shadow-pop)]" x-init="$nextTick(() => $refs.cancelChatDelete.focus())">
+                <span class="grid size-11 place-items-center rounded-full bg-rust-50 text-rust-600"><x-icon name="trash" class="size-5" /></span>
+                <h2 id="del-chat-title" class="mt-4 text-lg font-semibold text-ink-950">{{ __('Delete this conversation?') }}</h2>
+                <p id="del-chat-text" class="mt-1 text-sm text-ink-600">
+                    <span class="font-medium text-ink-900" x-text="del.name"></span> · <span x-text="del.count"></span><br>
+                    {{ __('All messages are removed permanently. This cannot be undone.') }}
+                    <span x-show="del.lead" class="mt-2 block text-xs text-ink-500">{{ __('The lead created from this chat is kept in Leads.') }}</span>
+                </p>
+                <div class="mt-6 grid grid-cols-2 gap-2">
+                    <button type="button" x-ref="cancelChatDelete" @click="del = null" class="btn-ghost h-11">{{ __('Cancel') }}</button>
+                    <button type="button" @click="$wire.delete(del.id).then(() => del = null)" wire:loading.attr="disabled" wire:target="delete"
+                            class="btn h-11 bg-rust-600 text-white hover:bg-rust-700">{{ __('Delete permanently') }}</button>
+                </div>
+            </div>
+        </template>
     </div>
 </div>
