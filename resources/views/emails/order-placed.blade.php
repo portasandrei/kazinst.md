@@ -37,7 +37,9 @@
                 <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:12px;font-size:14px;line-height:1.7">
                     <tr><td style="color:#777777;padding-right:16px">{{ $forShop ? 'Client' : __('shop.name') }}</td><td><strong>{{ $o->customer_name }}</strong></td></tr>
                     <tr><td style="color:#777777;padding-right:16px">{{ $forShop ? 'Telefon' : __('shop.phone') }}</td><td><a href="{{ tel_href($o->customer_phone) }}" style="color:#990000">{{ $o->customer_phone }}</a></td></tr>
+                    @if ($o->customer_email)
                     <tr><td style="color:#777777;padding-right:16px">Email</td><td><a href="mailto:{{ $o->customer_email }}" style="color:#990000">{{ $o->customer_email }}</a></td></tr>
+                    @endif
                     <tr><td style="color:#777777;padding-right:16px">{{ $forShop ? 'Livrare' : __('shop.delivery') }}</td><td>{{ $forShop ? ($o->delivery === 'courier' ? 'Curier' : 'Ridicare din showroom') : __('shop.'.$o->delivery) }}</td></tr>
                     @if ($o->delivery === 'courier')
                         <tr><td style="color:#777777;padding-right:16px">{{ $forShop ? 'Adresă' : __('shop.contact_address') }}</td><td>{{ trim($o->city.', '.$o->address, ', ') }}</td></tr>

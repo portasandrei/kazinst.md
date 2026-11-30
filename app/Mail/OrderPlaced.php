@@ -23,7 +23,7 @@ class OrderPlaced extends Mailable
     {
         $order = $this->order;
         $replyTo = $this->forShop
-            ? new Address($order->customer_email, $order->customer_name)
+            ? ($order->customer_email ? new Address($order->customer_email, $order->customer_name) : null)
             : (setting('email') ? new Address(setting('email'), setting('site_name', 'Kazinst')) : null);
 
         return new Envelope(subject: $this->subjectLine(), replyTo: array_filter([$replyTo]));

@@ -76,7 +76,7 @@ return [
     'order_placed' => 'Comanda :number a fost înregistrată!',
     'order_placed_sub' => 'Vă vom contacta în cel mai scurt timp pentru confirmare.',
     'order_placed_email' => 'Confirmarea comenzii a fost trimisă la :email.',
-    'order_email_help' => 'Vă trimitem confirmarea comenzii pe email.',
+    'order_email_help' => 'Dacă îl completați, vă trimitem confirmarea comenzii pe email.',
     'order_mail_subject' => 'Comanda {number} a fost primită — {site}',
     'order_mail_title' => 'Comanda :number a fost primită',
     'order_mail_hello' => 'Bună ziua, :name!',

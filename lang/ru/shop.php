@@ -76,7 +76,7 @@ return [
     'order_placed' => 'Заказ :number оформлен!',
     'order_placed_sub' => 'Мы свяжемся с вами в ближайшее время для подтверждения.',
     'order_placed_email' => 'Подтверждение заказа отправлено на :email.',
-    'order_email_help' => 'Мы отправим подтверждение заказа на email.',
+    'order_email_help' => 'Если укажете email, мы отправим на него подтверждение заказа.',
     'order_mail_subject' => 'Заказ {number} принят — {site}',
     'order_mail_title' => 'Заказ :number принят',
     'order_mail_hello' => 'Здравствуйте, :name!',

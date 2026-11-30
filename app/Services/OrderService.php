@@ -24,7 +24,7 @@ final class OrderService
         return [
             'name' => ['required', 'string', 'min:2', 'max:120'],
             'phone' => ['required', 'string', 'max:30', new Phone],
-            'email' => ['required', 'string', 'max:190', 'email:rfc,filter'],
+            'email' => ['nullable', 'string', 'max:190', 'email:rfc,filter'],
             'city' => ['nullable', 'string', 'max:80'],
             'address' => ['required_if:delivery,courier', 'nullable', 'string', 'max:255'],
             'delivery' => ['required', 'in:pickup,courier'],
@@ -51,7 +51,7 @@ final class OrderService
                 'number' => $this->nextNumber(),
                 'customer_name' => strip_tags($customer['name']),
                 'customer_phone' => Phone::normalize($customer['phone']),
-                'customer_email' => mb_strtolower(trim($customer['email'])),
+                'customer_email' => filled($customer['email'] ?? null) ? mb_strtolower(trim($customer['email'])) : null,
                 'city' => strip_tags((string) ($customer['city'] ?? '')) ?: null,
                 'address' => strip_tags((string) ($customer['address'] ?? '')) ?: null,
                 'note' => strip_tags((string) ($customer['note'] ?? '')) ?: null,

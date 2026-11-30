@@ -12,7 +12,7 @@
 
 {{ $forShop ? 'Total' : __('shop.total') }}: {{ format_price($o->total) }}
 
-{{ $o->customer_name }} · {{ $o->customer_phone }} · {{ $o->customer_email }}
+{{ $o->customer_name }} · {{ $o->customer_phone }}@if ($o->customer_email) · {{ $o->customer_email }}@endif
 {{ $forShop ? 'Livrare' : __('shop.delivery') }}: {{ $forShop ? ($o->delivery === 'courier' ? 'Curier' : 'Ridicare din showroom') : __('shop.'.$o->delivery) }}
 @if ($o->delivery === 'courier')
 {{ trim($o->city.', '.$o->address, ', ') }}

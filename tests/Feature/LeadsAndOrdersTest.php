@@ -56,15 +56,20 @@ class LeadsAndOrdersTest extends ShopTestCase
         $this->assertSame(0, app(Cart::class)->count());
     }
 
-    public function test_checkout_requires_name_phone_and_email(): void
+    public function test_checkout_requires_name_and_phone_and_a_valid_email_only_if_given(): void
     {
         app(Cart::class)->add($this->product(['regular_price' => 100])->id, 1);
 
         Livewire::test(CartPage::class)->set('email', 'not-an-email')->call('placeOrder')
             ->assertHasErrors(['name' => 'required', 'phone' => 'required', 'email']);
-        Livewire::test(CartPage::class)->set('name', 'Maria')->set('phone', '069123456')->call('placeOrder')
-            ->assertHasErrors(['email' => 'required']);
         $this->assertSame(0, Order::count());
+
+        Livewire::test(CartPage::class)->set('name', 'Maria')->set('phone', '069123456')->set('delivery', 'pickup')
+            ->call('placeOrder')->assertHasNoErrors();
+        $order = Order::sole();
+        $this->assertNull($order->customer_email);
+        $this->assertNotNull($order->admin_mailed_at); // the shop is still emailed
+        $this->assertNull($order->customer_mailed_at);
     }
 
     public function test_order_is_emailed_to_the_shop_and_the_customer_in_their_language(): void
