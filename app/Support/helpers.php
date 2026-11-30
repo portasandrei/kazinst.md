@@ -104,6 +104,19 @@ if (! function_exists('tel_href')) {
     }
 }
 
+if (! function_exists('notification_recipients')) {
+    /**
+     * Recipients from a Settings email list ("contact_email", "order_email"); when that list is empty,
+     * only the fallback address (config shop.fallback_email, info@kazinst.md).
+     *
+     * @return list<string>
+     */
+    function notification_recipients(string $key): array
+    {
+        return \App\Rules\EmailList::parse((string) setting($key)) ?: [config('shop.fallback_email')];
+    }
+}
+
 if (! function_exists('messenger_links')) {
     /**
      * "Write to us" buttons next to the phone numbers: label => [url, icon, brand colour]. Empty settings are skipped.

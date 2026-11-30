@@ -61,6 +61,16 @@ class ContactFormTest extends ShopTestCase
         });
     }
 
+    public function test_without_contact_recipients_the_message_goes_only_to_info(): void
+    {
+        Setting::put('email', 'public@kazinst.test'); // the shop's public email is not a recipient
+
+        $this->form()->call('submit')->assertHasNoErrors();
+
+        Mail::assertSent(ContactMessageReceived::class, fn (ContactMessageReceived $mail) => $mail->hasTo('info@kazinst.md')
+            && ! $mail->hasTo('public@kazinst.test'));
+    }
+
     public function test_honeypot_and_too_fast_submissions_are_dropped_silently(): void
     {
         $this->form(['website' => 'http://spam.example'])->call('submit')->assertSet('sent', true);

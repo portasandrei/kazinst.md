@@ -75,7 +75,7 @@ class ContactMessages extends AdminComponent
             'messages' => $this->applySort($q, 'created_at')->paginate($this->perPage),
             'current' => $this->openId ? ContactMessage::with('reader')->find($this->openId) : null,
             'counts' => ContactMessage::selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status'),
-            'destination' => setting('contact_email') ?: setting('email'),
+            'destination' => implode(', ', notification_recipients('contact_email')),
         ]);
     }
 }

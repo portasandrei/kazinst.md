@@ -72,6 +72,18 @@ class LeadsAndOrdersTest extends ShopTestCase
         $this->assertNull($order->customer_mailed_at);
     }
 
+    public function test_without_order_recipients_the_order_goes_only_to_info(): void
+    {
+        Mail::fake();
+        Setting::put('contact_email', 'vanzari@kazinst.test'); // contact form recipients are not used for orders
+        app(Cart::class)->add($this->product(['regular_price' => 100])->id, 1);
+
+        Livewire::test(CartPage::class)->set('name', 'Maria')->set('phone', '069123456')->set('delivery', 'pickup')
+            ->call('placeOrder')->assertHasNoErrors();
+
+        Mail::assertSent(OrderPlaced::class, fn (OrderPlaced $m) => $m->forShop && $m->hasTo('info@kazinst.md') && ! $m->hasTo('vanzari@kazinst.test'));
+    }
+
     public function test_order_is_emailed_to_the_shop_and_the_customer_in_their_language(): void
     {
         Mail::fake();

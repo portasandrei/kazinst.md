@@ -13,6 +13,9 @@ return [
     'locale_names' => ['ro' => 'Română', 'ru' => 'Русский'],
 
     'currency' => 'MDL',
+
+    // Where contact-form messages and new orders go when their recipient list in Settings is empty.
+    'fallback_email' => 'info@kazinst.md',
     'per_page' => 24,
     'image_widths' => [160, 320, 480, 800, 1200],
 

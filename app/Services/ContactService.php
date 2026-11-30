@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Mail\ContactMessageReceived;
 use App\Models\ContactMessage;
-use App\Rules\EmailList;
 use App\Rules\Phone;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -105,10 +104,10 @@ final class ContactService
         };
     }
 
-    /** Emails the message to the addresses set in Admin → Setări (falls back to the shop email). */
+    /** Emails the message to the addresses set in Admin → Setări (none set: info@kazinst.md). */
     public function notify(ContactMessage $message): void
     {
-        $to = EmailList::parse(setting('contact_email') ?: setting('email'));
+        $to = notification_recipients('contact_email');
         if (! $to) {
             $message->update(['mail_error' => 'Nicio adresă de destinație în Setări.']);
 

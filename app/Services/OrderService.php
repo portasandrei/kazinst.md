@@ -6,7 +6,6 @@ use App\Mail\OrderPlaced;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\StockMovement;
-use App\Rules\EmailList;
 use App\Rules\Phone;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -94,7 +93,7 @@ final class OrderService
     public function notify(Order $order): void
     {
         $errors = [];
-        $shop = EmailList::parse(setting('order_email') ?: (setting('contact_email') ?: setting('email')));
+        $shop = notification_recipients('order_email'); // none set: info@kazinst.md
 
         $send = function (array $to, bool $forShop, string $column, ?string $locale) use ($order, &$errors) {
             try {
