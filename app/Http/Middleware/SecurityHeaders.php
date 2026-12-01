@@ -16,6 +16,8 @@ final class SecurityHeaders
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+        // Other sites' windows cannot reach this one (popups we open, e.g. WhatsApp or Maps, still work).
+        $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
         if ($request->isSecure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }

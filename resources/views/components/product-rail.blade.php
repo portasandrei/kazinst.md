@@ -8,7 +8,7 @@
             </div>
             @if ($href)
                 <a href="{{ $href }}" class="-my-2 inline-flex shrink-0 items-center gap-1 py-2.5 text-sm font-semibold text-ember-700 hover:text-ember-800">
-                    {{ __('shop.view_all') }} <x-icon name="arrow-right" class="size-4" />
+                    {{ __('shop.view_all') }}<span class="sr-only">: {{ $title }}</span> <x-icon name="arrow-right" class="size-4" />
                 </a>
             @endif
         </div>

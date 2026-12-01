@@ -14,7 +14,7 @@
             <div class="relative flex w-full shrink-0 flex-col" role="group" aria-roledescription="slide" aria-label="{{ $i + 1 }} / {{ $slides->count() }}" :aria-hidden="index !== {{ $i }}">
                 <img src="{{ media_url($slide->image, 1200) }}"
                      srcset="{{ media_url($slide->image, 480) }} 480w, {{ media_url($slide->image, 800) }} 800w, {{ media_url($slide->image, 1200) }} 1200w"
-                     sizes="(min-width: 1024px) 62vw, 100vw"
+                     sizes="(min-width: 1280px) 800px, (min-width: 1024px) 62vw, 100vw"
                      alt="{{ $slide->image_alt ?: $slide->title }}" width="1200" height="696"
                      @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif decoding="async"
                      class="aspect-[1200/696] w-full object-cover">

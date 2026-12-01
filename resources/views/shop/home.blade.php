@@ -8,7 +8,7 @@
 
     @if ($slides->isNotEmpty())
         <x-slot:head>
-            <link rel="preload" as="image" href="{{ media_url($slides->first()->image, 1200) }}" imagesrcset="{{ media_url($slides->first()->image, 800) }} 800w, {{ media_url($slides->first()->image, 1200) }} 1200w" imagesizes="(min-width: 1024px) 62vw, 100vw" fetchpriority="high">
+            <link rel="preload" as="image" href="{{ media_url($slides->first()->image, 1200) }}" imagesrcset="{{ media_url($slides->first()->image, 480) }} 480w, {{ media_url($slides->first()->image, 800) }} 800w, {{ media_url($slides->first()->image, 1200) }} 1200w" imagesizes="(min-width: 1280px) 800px, (min-width: 1024px) 62vw, 100vw" fetchpriority="high">
         </x-slot:head>
     @endif
 
@@ -66,7 +66,7 @@
                         </span>
                         <span @class(['mt-8', 'pr-20 sm:pr-24' => $i !== 0, 'sm:max-w-[55%]' => $i === 0])>
                             <span @class(['block font-semibold leading-snug', 'text-2xl font-display' => $i === 0])>{{ $c->name }}</span>
-                            <span @class(['mt-1 block text-xs', 'text-ink-300' => $i === 0, 'text-ink-500' => $i !== 0])>{{ __('shop.products_count', ['count' => $c->product_count]) }}</span>
+                            <span @class(['mt-1 block text-xs', 'text-ink-300' => $i === 0, 'text-ink-600' => $i !== 0])>{{ __('shop.products_count', ['count' => $c->product_count]) }}</span>
                         </span>
                         @if ($i === 0 && $c->children->isNotEmpty())
                             <span class="mt-5 hidden max-w-[55%] flex-wrap gap-2 sm:flex">
@@ -105,7 +105,7 @@
                     <a href="{{ localized_url($slug) }}" class="group flex flex-col bg-ember-50 p-6 transition hover:bg-white">
                         <x-icon :name="$ic" class="size-6 text-ember-600" />
                         <span class="mt-6 font-semibold text-ink-950">{{ __('shop.lead_types.'.$type) }}</span>
-                        <span class="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-medium text-ember-700">{{ __('shop.view_all') }} <x-icon name="arrow-right" class="size-4 transition group-hover:translate-x-0.5" /></span>
+                        <span class="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-medium text-ember-700" aria-hidden="true">{{ __('shop.view_all') }} <x-icon name="arrow-right" class="size-4 transition group-hover:translate-x-0.5" /></span>
                     </a>
                 @endforeach
             </div>

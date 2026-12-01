@@ -42,6 +42,7 @@
     <meta name="theme-color" content="#900000">
     <link rel="icon" href="{{ asset('images/brand/icon-180.png') }}" type="image/png" sizes="180x180">
     <link rel="apple-touch-icon" href="{{ asset('images/brand/icon-180.png') }}">
+    {{ $head ?? '' }}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
     <script type="application/ld+json">{!! json_encode([
@@ -69,7 +70,6 @@
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
     <meta name="geo.region" content="MD-CU">
     <meta name="geo.placename" content="Chișinău">
-    {{ $head ?? '' }}
 </head>
 <body class="min-h-screen">
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">Skip</a>
@@ -102,7 +102,7 @@
             <x-icon name="menu" class="size-6" />
         </button>
         <a href="{{ localized_url('') }}" class="flex shrink-0 items-center" aria-label="{{ $siteName }}">
-            <img src="{{ asset('images/brand/logo.png') }}" alt="{{ $siteName }}" width="192" height="42" class="h-8 w-auto sm:h-9">
+            <img src="{{ asset('images/brand/logo.webp') }}" alt="{{ $siteName }}" width="192" height="42" class="h-8 w-auto sm:h-9">
         </a>
 
         <button type="button" @click="catalog = !catalog" :aria-expanded="catalog" aria-controls="kz-catalog"
@@ -204,7 +204,7 @@
                             <div class="mb-4 flex items-baseline justify-between gap-4">
                                 <p class="font-display text-lg font-semibold text-ink-950">{{ $root->name }}</p>
                                 <a href="{{ $root->url() }}" class="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-ember-700 hover:text-ember-800">
-                                    {{ __('shop.view_all') }} <span class="font-normal text-ink-400">({{ $root->product_count }})</span> <x-icon name="arrow-right" class="size-4" />
+                                    {{ __('shop.view_all') }}<span class="sr-only">: {{ $root->name }}</span> <span class="font-normal text-ink-400">({{ $root->product_count }})</span> <x-icon name="arrow-right" class="size-4" />
                                 </a>
                             </div>
                             <div class="grid grid-cols-3 gap-3 xl:grid-cols-4">
@@ -247,7 +247,7 @@
              x-transition:enter="transition duration-300 ease-[var(--ease-out-quart)]" x-transition:enter-start="-translate-x-full"
              x-transition:leave="transition duration-200" x-transition:leave-end="-translate-x-full">
             <div class="flex h-16 items-center justify-between border-b border-ink-100 px-4">
-                <img src="{{ asset('images/brand/logo.png') }}" alt="{{ $siteName }}" width="192" height="42" class="h-8 w-auto">
+                <img src="{{ asset('images/brand/logo.webp') }}" alt="{{ $siteName }}" width="192" height="42" class="h-8 w-auto">
                 <button type="button" @click="menu = false" class="grid size-10 place-items-center rounded-full hover:bg-ink-100" aria-label="{{ __('shop.close') }}"><x-icon name="x" /></button>
             </div>
             <div class="flex-1 overflow-y-auto px-2 py-3">
@@ -302,7 +302,7 @@
     <div class="container-x grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div>
             <a href="{{ localized_url('') }}" class="inline-flex rounded-lg bg-white px-3 py-2">
-                <img src="{{ asset('images/brand/logo.png') }}" alt="{{ $siteName }}" width="192" height="42" loading="lazy" class="h-8 w-auto">
+                <img src="{{ asset('images/brand/logo.webp') }}" alt="{{ $siteName }}" width="192" height="42" loading="lazy" class="h-8 w-auto">
             </a>
             <p class="mt-4 max-w-xs text-sm leading-relaxed">{{ __('shop.footer_about') }}</p>
             <div class="mt-5 flex gap-2">
