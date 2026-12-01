@@ -101,17 +101,17 @@
 </div>
 
 {{-- Header --}}
-<header x-data="{ menu: false, catalog: false, active: {{ $roots->first()?->id ?? 'null' }} }" @keydown.escape.window="menu = false; catalog = false"
+<header x-data="{ menu: false, catalog: false, catLoaded: false, mobLoaded: false, active: {{ $roots->first()?->id ?? 'null' }} }" @keydown.escape.window="menu = false; catalog = false"
         :class="menu && '!z-[60]'" class="sticky top-0 z-40 border-b border-ink-200/70 bg-white/[0.97]">
     <div class="container-x flex h-[4.25rem] items-center gap-3 lg:gap-6">
-        <button type="button" class="grid size-11 place-items-center rounded-full hover:bg-ink-100 lg:hidden" @click="menu = true" aria-label="{{ __('shop.menu') }}">
+        <button type="button" class="grid size-11 place-items-center rounded-full hover:bg-ink-100 lg:hidden" @pointerenter="mobLoaded = true" @touchstart.passive="mobLoaded = true" @focus="mobLoaded = true" @click="mobLoaded = true; $nextTick(() => menu = true)" aria-label="{{ __('shop.menu') }}">
             <x-icon name="menu" class="size-6" />
         </button>
         <a href="{{ localized_url('') }}" class="flex shrink-0 items-center" aria-label="{{ $siteName }}">
             <img src="{{ asset('images/brand/logo.webp') }}" alt="{{ $siteName }}" width="192" height="42" class="h-8 w-auto sm:h-9">
         </a>
 
-        <button type="button" @click="catalog = !catalog" :aria-expanded="catalog" aria-controls="kz-catalog"
+        <button type="button" @pointerenter="catLoaded = true" @focus="catLoaded = true" @click="catLoaded = true; $nextTick(() => catalog = !catalog)" :aria-expanded="catalog" aria-controls="kz-catalog"
                 class="btn-dark hidden h-11 px-4 lg:inline-flex">
             <x-icon name="menu" class="size-[1.1rem]" x-show="!catalog" /><x-icon name="x" class="size-[1.1rem]" x-show="catalog" x-cloak />
             {{ __('shop.catalog') }}
@@ -172,6 +172,8 @@
     @php($menuBrands = \App\Models\Category::menuBrands())
     <div x-show="catalog" x-cloak x-transition.opacity.duration.150ms @click.outside="catalog = false"
          class="absolute inset-x-0 top-full hidden pt-2 lg:block" id="kz-catalog">
+        {{-- Rendered on first use only: keeps ~100 KB of hidden markup out of every page load. --}}
+        <template x-if="catLoaded">
         <div class="container-x">
             <div class="grid h-[min(42rem,calc(100vh-9rem))] grid-cols-[19rem_1fr] overflow-hidden rounded-3xl bg-white shadow-[var(--shadow-pop)] ring-1 ring-ink-200/70">
                 {{-- Main categories --}}
@@ -244,9 +246,11 @@
                 </div>
             </div>
         </div>
+        </template>
     </div>
 
-    {{-- Mobile drawer --}}
+    {{-- Mobile drawer: rendered on first use only (touching or pointing at the menu button). --}}
+    <template x-if="mobLoaded">
     <div x-show="menu" x-cloak class="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
         <div class="absolute inset-0 bg-ink-950/50" @click="menu = false" x-show="menu" x-transition.opacity></div>
         <div class="absolute inset-y-0 left-0 flex w-[86%] max-w-sm flex-col bg-white" x-show="menu"
@@ -297,6 +301,7 @@
             </div>
         </div>
     </div>
+    </template>
 </header>
 
 <main id="main">
