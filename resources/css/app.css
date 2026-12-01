@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/onest';
-@import '@fontsource-variable/unbounded';
+@import './font-unbounded.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../vendor/livewire/livewire/src/**/*.blade.php';
