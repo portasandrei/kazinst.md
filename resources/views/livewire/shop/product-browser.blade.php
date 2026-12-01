@@ -1,6 +1,7 @@
 <div x-data="{ filtersOpen: false }" class="grid gap-8 lg:grid-cols-[16rem_1fr]">
     {{-- Filters --}}
-    <aside :class="filtersOpen ? 'fixed inset-0 z-50 flex' : 'hidden lg:block'" class="lg:static lg:z-auto">
+    {{-- Hidden on phones in the HTML itself (not only via Alpine), so the list never shows before JS runs. --}}
+    <aside :class="filtersOpen && 'fixed inset-0 z-50 flex!'" class="hidden lg:static lg:z-auto lg:block">
         <div class="absolute inset-0 bg-ink-950/40 lg:hidden" @click="filtersOpen = false"></div>
         <div class="relative ml-auto flex h-full w-[88%] max-w-sm flex-col overflow-y-auto bg-ink-50 p-5 lg:sticky lg:top-32 lg:h-auto lg:-mx-1 lg:max-h-[calc(100vh-9rem)] lg:w-auto lg:max-w-none lg:bg-transparent lg:px-1 lg:py-0.5">
             <div class="mb-4 flex items-center justify-between">
