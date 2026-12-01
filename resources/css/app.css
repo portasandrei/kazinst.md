@@ -20,7 +20,7 @@
     --color-ink-800: #333333;
     --color-ink-700: #4d4d4d;
     --color-ink-600: #666666;
-    --color-ink-500: #777777;
+    --color-ink-500: #6b6b6b;  /* 5.3:1 on white, 4.9:1 on ink-50 (WCAG AA) */
     --color-ink-400: #a5a5a5;
     --color-ink-300: #cccccc;
     --color-ink-200: #e5e5e5;
@@ -49,7 +49,7 @@
     --color-moss-700: oklch(0.47 0.11 150);
 
     --color-amber-50: oklch(0.98 0.03 90);
-    --color-amber-600: oklch(0.65 0.14 75);
+    --color-amber-600: oklch(0.53 0.12 70); /* readable on white (WCAG AA) */
 
     --color-rust-50: oklch(0.97 0.02 25);
     --color-rust-600: oklch(0.55 0.19 25);

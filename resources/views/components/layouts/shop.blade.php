@@ -341,7 +341,7 @@
         </div>
     </div>
     <div class="border-t border-white/10">
-        <div class="container-x flex flex-col gap-2 pb-24 pt-5 text-xs text-ink-500 sm:flex-row sm:justify-between sm:pb-5">
+        <div class="container-x flex flex-col gap-2 pb-24 pt-5 text-xs text-ink-400 sm:flex-row sm:justify-between sm:pb-5">
             <span>© {{ date('Y') }} {{ $siteName }}. {{ __('shop.city_name') }}, {{ __('shop.country') }}.</span>
             <a href="{{ localized_url('privacy-policy') }}" class="-my-2 py-2 hover:text-ink-300">{{ __('shop.privacy') }}</a>
         </div>
