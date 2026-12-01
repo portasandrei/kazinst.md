@@ -43,7 +43,13 @@
     <link rel="icon" href="{{ asset('images/brand/icon-180.png') }}" type="image/png" sizes="180x180">
     <link rel="apple-touch-icon" href="{{ asset('images/brand/icon-180.png') }}">
     {{ $head ?? '' }}
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- Production: the stylesheet is inlined (no render-blocking request; fonts use absolute /build URLs). --}}
+    @if (app()->isProduction() && is_file(public_path('build/manifest.json')))
+        <style>{!! \Illuminate\Support\Facades\Vite::content('resources/css/app.css') !!}</style>
+        @vite('resources/js/app.js')
+    @else
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @endif
     @livewireStyles
     <script type="application/ld+json">{!! json_encode([
         '@context' => 'https://schema.org',
