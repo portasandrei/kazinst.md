@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Cache;
 /** Home page header slider item, managed in Admin → Slider. */
 class Slide extends Model
 {
+    /** Banner proportions (width:height): the home slider frame and the crop applied to uploads. */
+    public const RATIO = [1200, 696];
+
     use HasTranslations;
 
     private const CACHE_KEY = 'slides:active';

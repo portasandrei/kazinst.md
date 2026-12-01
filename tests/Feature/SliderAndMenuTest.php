@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\Role;
 use App\Livewire\Admin\Slides;
 use App\Models\Slide;
+use Illuminate\Http\UploadedFile;
 use Livewire\Livewire;
 
 class SliderAndMenuTest extends ShopTestCase
@@ -63,5 +64,21 @@ class SliderAndMenuTest extends ShopTestCase
 
         $this->get('/ru')->assertOk()->assertSee('Кишинев')->assertSee('лей')->assertDontSee('Luni–Vineri');
         $this->get('/')->assertOk()->assertSee('Chișinău')->assertSee('lei');
+    }
+
+    public function test_uploaded_slide_images_are_cropped_to_the_slider_proportions(): void
+    {
+        $editor = $this->user(Role::Editor);
+
+        foreach ([[1600, 900], [900, 1600], [1200, 696]] as [$w, $h]) {
+            $c = Livewire::actingAs($editor)->test(Slides::class)->call('create')
+                ->set('upload', UploadedFile::fake()->image("foto-{$w}x{$h}.jpg", $w, $h));
+            $path = $c->get('image');
+
+            [$ow, $oh] = getimagesize(storage_path('app/public/media/'.$path));
+            $this->assertStringEndsWith('.webp', $path);
+            $this->assertEqualsWithDelta(1200 / 696, $ow / $oh, 0.01, "{$w}x{$h} became {$ow}x{$oh}");
+            @unlink(storage_path('app/public/media/'.$path));
+        }
     }
 }

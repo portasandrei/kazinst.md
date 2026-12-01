@@ -1,5 +1,5 @@
 <div>
-    <x-admin.header title="{{ __('Slider') }}" subtitle="{{ __('Banners at the top of the home page. Recommended: images of 1600×900 px or larger, with the subject on the right.') }}">
+    <x-admin.header title="{{ __('Slider') }}" subtitle="{{ __('Banners at the top of the home page. Best: 2400×1392 px (or 1200×696), with the subject on the right. Other sizes are cropped from the centre to these proportions.') }}">
         <x-slot:actions>
             <button type="button" wire:click="create" class="btn-primary"><x-icon name="plus" class="size-4" /> {{ __('New slide') }}</button>
         </x-slot:actions>
@@ -8,7 +8,7 @@
     @if ($showForm)
         <form wire:submit="save" class="adm-card mb-6 grid gap-6 p-5 lg:grid-cols-[20rem_1fr]">
             <div>
-                <div class="relative aspect-[16/9] overflow-hidden rounded-lg bg-ink-100 ring-1 ring-ink-200">
+                <div class="relative aspect-[1200/696] overflow-hidden rounded-lg bg-ink-100 ring-1 ring-ink-200">
                     @if ($image)
                         <img src="{{ media_url($image, 480) }}" alt="" class="size-full object-cover">
                     @else
@@ -52,7 +52,7 @@
                     <button type="button" wire:click="move({{ $slide->id }}, -1)" @disabled($loop->first) class="grid size-7 place-items-center text-ink-400 hover:text-ink-900 disabled:opacity-30" aria-label="{{ __('Move up') }}"><x-icon name="chevron-down" class="size-4 rotate-180" /></button>
                     <button type="button" wire:click="move({{ $slide->id }}, 1)" @disabled($loop->last) class="grid size-7 place-items-center text-ink-400 hover:text-ink-900 disabled:opacity-30" aria-label="{{ __('Move down') }}"><x-icon name="chevron-down" class="size-4" /></button>
                 </div>
-                <img src="{{ media_url($slide->image, 320) }}" alt="" class="aspect-[16/9] w-36 shrink-0 rounded-md object-cover ring-1 ring-ink-200">
+                <img src="{{ media_url($slide->image, 320) }}" alt="" class="aspect-[1200/696] w-36 shrink-0 rounded-md object-cover ring-1 ring-ink-200">
                 <div class="min-w-0 flex-1">
                     <p class="truncate font-medium text-ink-900">{{ $slide->getTranslation('title', 'ro') ?: __('— untitled —') }}</p>
                     <p class="truncate text-xs text-ink-500">RU: {{ $slide->getTranslation('title', 'ru', false) ?: '—' }}</p>

@@ -63,7 +63,8 @@ class Slides extends AdminComponent
     public function updatedUpload(MediaStorage $media): void
     {
         $this->validate(['upload' => MediaStorage::RULES]);
-        $this->image = $media->store($this->upload, 'slide-'.($this->title['ro'] ?? ''));
+        // Cropped to the slider's proportions, so any image fits the banner on phones and computers.
+        $this->image = $media->storeCropped($this->upload, Slide::RATIO[0], Slide::RATIO[1], 2400, 'slide-'.($this->title['ro'] ?? ''));
         $this->upload = null;
     }
 
