@@ -11,22 +11,23 @@
     <div class="flex transition-transform duration-700 ease-[var(--ease-out-quart)]" :style="`transform: translateX(-${index * 100}%)`">
         @foreach ($slides as $i => $slide)
             @php($href = $slide->href())
-            <div class="relative w-full shrink-0" role="group" aria-roledescription="slide" aria-label="{{ $i + 1 }} / {{ $slides->count() }}" :aria-hidden="index !== {{ $i }}">
+            <div class="relative flex w-full shrink-0 flex-col" role="group" aria-roledescription="slide" aria-label="{{ $i + 1 }} / {{ $slides->count() }}" :aria-hidden="index !== {{ $i }}">
                 <img src="{{ media_url($slide->image, 1200) }}"
                      srcset="{{ media_url($slide->image, 480) }} 480w, {{ media_url($slide->image, 800) }} 800w, {{ media_url($slide->image, 1200) }} 1200w"
                      sizes="(min-width: 1024px) 62vw, 100vw"
                      alt="{{ $slide->image_alt ?: $slide->title }}" width="1200" height="696"
                      @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif decoding="async"
-                     class="aspect-[4/3] size-full object-cover sm:aspect-[1200/696]">
+                     class="aspect-[1200/696] w-full object-cover">
                 @if ($slide->title)
-                    <div class="absolute inset-0 flex items-end bg-gradient-to-t from-black/70 via-black/20 to-transparent sm:items-center sm:bg-gradient-to-r sm:from-black/65 sm:via-black/25">
-                        <div class="max-w-xl p-5 text-white sm:px-16 sm:py-10 lg:px-20">
-                            <p class="font-display text-xl font-bold leading-tight text-white sm:text-2xl xl:text-3xl">{{ $slide->title }}</p>
+                    {{-- Phones: text in a panel under the whole image; larger screens: over the image. --}}
+                    <div class="flex-1 bg-ink-950 sm:absolute sm:inset-0 sm:flex sm:items-center sm:bg-transparent sm:bg-gradient-to-r sm:from-black/65 sm:via-black/25 sm:to-transparent">
+                        <div class="max-w-xl px-5 pb-12 pt-4 text-white sm:px-16 sm:py-10 lg:px-20">
+                            <p class="font-display text-lg font-bold leading-tight text-white sm:text-2xl xl:text-3xl">{{ $slide->title }}</p>
                             @if ($slide->subtitle)
                                 <p class="mt-2 hidden text-sm text-white/85 sm:block sm:text-base">{{ $slide->subtitle }}</p>
                             @endif
                             @if ($href && $slide->button_label)
-                                <a href="{{ $href }}" class="btn-primary mt-4 uppercase sm:mt-6" tabindex="{{ $i === 0 ? '0' : '-1' }}" :tabindex="index === {{ $i }} ? 0 : -1">{{ $slide->button_label }} <x-icon name="arrow-right" class="size-4" /></a>
+                                <a href="{{ $href }}" class="btn-primary mt-3 uppercase sm:mt-6" tabindex="{{ $i === 0 ? '0' : '-1' }}" :tabindex="index === {{ $i }} ? 0 : -1">{{ $slide->button_label }} <x-icon name="arrow-right" class="size-4" /></a>
                             @endif
                         </div>
                     </div>
