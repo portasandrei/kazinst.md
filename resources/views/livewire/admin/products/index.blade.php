@@ -66,7 +66,7 @@
                                     <img src="{{ $p->imageUrl(160) }}" alt="" width="40" height="40" loading="lazy" class="size-10 shrink-0 rounded-lg bg-ink-50 object-contain mix-blend-multiply">
                                     <span class="min-w-0">
                                         <span class="line-clamp-1 font-medium text-ink-900 hover:text-ember-700">{{ $p->getTranslation('name', 'ro') }}</span>
-                                        @if ($p->status === 'draft')<x-admin.badge>{{ __('Draft') }}</x-admin.badge>@endif
+                                        @if ($p->status === 'draft')<x-admin.badge tone="orange" dot>{{ __('Draft') }}</x-admin.badge>@endif
                                         @if ($p->is_featured)<x-admin.badge tone="ember">{{ __('Featured') }}</x-admin.badge>@endif
                                     </span>
                                 </a>

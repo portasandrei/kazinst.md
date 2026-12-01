@@ -19,7 +19,7 @@
                         <tr class="hover:bg-ink-50/60" wire:key="pg-{{ $pg->id }}">
                             <td class="adm-td"><a href="{{ route('admin.pages.edit', $pg) }}" wire:navigate class="font-medium hover:text-ember-700">{{ $pg->getTranslation('title', 'ro') }}</a> @if ($pg->is_home)<x-admin.badge tone="ember">{{ __('Home') }}</x-admin.badge>@elseif ($pg->isPost())<x-admin.badge tone="amber">{{ __('Blog') }}</x-admin.badge>@endif</td>
                             <td class="adm-td font-mono text-xs text-ink-500">/{{ $pg->is_home ? '' : $pg->slug }}</td>
-                            <td class="adm-td"><x-admin.badge :tone="$pg->status === 'published' ? 'moss' : 'ink'">{{ $pg->status === 'published' ? __('Published') : __('Draft') }}</x-admin.badge></td>
+                            <td class="adm-td"><x-admin.badge :tone="$pg->status === 'published' ? 'green' : 'orange'" dot>{{ $pg->status === 'published' ? __('Published') : __('Draft') }}</x-admin.badge></td>
                             <td class="adm-td">@if ($pg->seo_description)<x-admin.badge tone="moss">OK</x-admin.badge>@else<x-admin.badge tone="amber">{{ __('No meta') }}</x-admin.badge>@endif</td>
                             <td class="adm-td text-xs text-ink-500">{{ $pg->updated_at?->format('d.m.Y H:i') }} {{ $pg->editor ? '· '.$pg->editor->name : '' }}</td>
                             <td class="adm-td text-right">

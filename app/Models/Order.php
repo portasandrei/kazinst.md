@@ -16,6 +16,11 @@ class Order extends Model
         'completed' => 'Completed', 'cancelled' => 'Cancelled',
     ];
 
+    /** Badge colour per status (x-admin.badge tone): each status clearly different. */
+    public const STATUS_TONES = [
+        'new' => 'blue', 'confirmed' => 'violet', 'shipped' => 'orange', 'completed' => 'green', 'cancelled' => 'red',
+    ];
+
     /** Status labels in the admin language. */
     public static function statuses(): array
     {

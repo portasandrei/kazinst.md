@@ -1,4 +1,4 @@
-@php($tones = ['new' => 'ember', 'confirmed' => 'frost', 'shipped' => 'amber', 'completed' => 'moss', 'cancelled' => 'ink'])
+@php($tones = \App\Models\Order::STATUS_TONES)
 <div x-data="{ del: null }" @keydown.escape.window="del = null">
     <x-admin.header title="{{ __('Orders') }}" :subtitle="trans_choice(':count order|:count orders', $orders->total())" />
     <div class="grid gap-6 xl:grid-cols-[1fr_26rem]">
@@ -20,7 +20,7 @@
                                 <td class="adm-td font-mono text-xs">{{ $o->number }}<span class="block font-sans text-ink-400">{{ trans_choice(':count item|:count items', $o->items_count) }}</span></td>
                                 <td class="adm-td"><span class="font-medium">{{ $o->customer_name }}</span><span class="block text-xs tabular-nums text-ink-500">{{ $o->customer_phone }}</span></td>
                                 <td class="adm-td text-right font-semibold tabular-nums">{{ format_price($o->total) }}</td>
-                                <td class="adm-td"><x-admin.badge :tone="$tones[$o->status] ?? 'ink'">{{ \App\Models\Order::statuses()[$o->status] ?? $o->status }}</x-admin.badge></td>
+                                <td class="adm-td"><x-admin.badge :tone="$tones[$o->status] ?? 'ink'" dot>{{ \App\Models\Order::statuses()[$o->status] ?? $o->status }}</x-admin.badge></td>
                                 <td class="adm-td whitespace-nowrap text-xs text-ink-500">{{ $o->created_at->format('d.m.Y H:i') }}</td>
                                 <td class="adm-td text-right"><button type="button" @click.stop="del = @js(['id' => $o->id, 'number' => $o->number, 'customer' => $o->customer_name, 'total' => format_price($o->total), 'restock' => in_array($o->status, ['new', 'confirmed'], true)])" class="inline-grid size-8 place-items-center rounded-lg text-ink-400 hover:bg-rust-50 hover:text-rust-600" aria-label="{{ __('Delete order :number', ['number' => $o->number]) }}" title="{{ __('Delete') }}"><x-icon name="trash" class="size-4" /></button></td>
                             </tr>
@@ -37,7 +37,7 @@
             @if ($current)
                 <div class="adm-card p-5">
                     <div class="flex items-start justify-between">
-                        <div><p class="font-mono text-sm font-semibold">{{ $current->number }}</p><p class="text-xs text-ink-500">{{ $current->created_at->format('d.m.Y H:i') }} · {{ strtoupper($current->locale) }}</p></div>
+                        <div><p class="flex items-center gap-2 font-mono text-sm font-semibold">{{ $current->number }} <x-admin.badge :tone="$tones[$current->status] ?? 'ink'" dot class="font-sans">{{ \App\Models\Order::statuses()[$current->status] ?? $current->status }}</x-admin.badge></p><p class="text-xs text-ink-500">{{ $current->created_at->format('d.m.Y H:i') }} · {{ strtoupper($current->locale) }}</p></div>
                         <select wire:change="setStatus({{ $current->id }}, $event.target.value)" class="field w-36 py-1.5 text-xs">
                             @foreach (\App\Models\Order::statuses() as $k => $v)<option value="{{ $k }}" @selected($current->status === $k)>{{ $v }}</option>@endforeach
                         </select>
