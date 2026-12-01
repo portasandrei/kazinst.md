@@ -1,4 +1,4 @@
-@props(['product', 'eager' => false])
+@props(['product', 'eager' => false, 'priority' => false])
 @php($p = $product)
 <article class="group relative flex flex-col rounded-[var(--radius-card)] bg-white p-3 ring-1 ring-ink-200/70 transition duration-300 hover:shadow-[var(--shadow-lift)] hover:ring-ink-300/80">
     <a href="{{ $p->url() }}" class="relative block aspect-square overflow-hidden rounded-xl bg-ink-50">
@@ -6,7 +6,7 @@
              srcset="{{ $p->imageUrl(320) }} 320w, {{ $p->imageUrl(480) }} 480w"
              sizes="(min-width: 1280px) 18vw, (min-width: 768px) 30vw, 46vw"
              alt="{{ $p->image_alt ?: $p->name }}" width="480" height="480"
-             loading="{{ $eager ? 'eager' : 'lazy' }}" decoding="async"
+             loading="{{ $eager ? 'eager' : 'lazy' }}" @if ($priority) fetchpriority="high" @endif decoding="async"
              class="size-full object-contain p-3 mix-blend-multiply transition duration-500 group-hover:scale-[1.04]">
         @if ($pct = $p->discountPercent())
             <span class="chip absolute left-2 top-2 bg-ember-500 text-white">−{{ $pct }}%</span>

@@ -31,6 +31,7 @@ return [
     'price_on_request' => 'Цена по запросу',
     'sale' => 'Скидка',
     'specs' => 'Характеристики',
+    'products_heading' => 'Товары',
     'faq' => 'Частые вопросы',
     'description' => 'Описание',
     'similar' => 'Похожие товары',

@@ -225,7 +225,7 @@
                                                 <x-icon name="box" class="size-8 text-ink-300" />
                                             @endif
                                         </span>
-                                        <span class="mt-1 text-center text-[0.7rem] text-ink-400">{{ __('shop.products_count', ['count' => $child->product_count]) }}</span>
+                                        <span class="mt-1 text-center text-[0.7rem] text-ink-500">{{ __('shop.products_count', ['count' => $child->product_count]) }}</span>
                                     </a>
                                 @empty
                                     <a href="{{ $root->url() }}" class="col-span-full rounded-2xl bg-ink-50 p-6 text-center text-sm font-semibold text-ember-700 hover:bg-ember-50">{{ __('shop.view_all') }} — {{ $root->name }}</a>

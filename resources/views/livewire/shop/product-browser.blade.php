@@ -34,7 +34,7 @@
                                 <label wire:key="v-{{ $v->id }}" @if ($loop->index >= 6) x-show="more" x-cloak @endif class="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-ink-700 lg:min-h-0 lg:gap-2.5">
                                     <input type="checkbox" @checked(in_array($v->id, $filters)) wire:click="toggleFilter({{ $v->id }})" class="size-5 rounded lg:size-4 border-ink-300 text-ember-500 focus:ring-ember-500">
                                     <span class="flex-1">{{ $v->value }}</span>
-                                    <span class="text-xs text-ink-400 tabular-nums">{{ $v->count }}</span>
+                                    <span class="text-xs text-ink-500 tabular-nums">{{ $v->count }}</span>
                                 </label>
                             @endforeach
                         </div>
@@ -74,9 +74,10 @@
                     <button type="button" class="btn-primary mt-5" @click="$dispatch('open-chat')"><x-icon name="chat" class="size-4" /> {{ __('shop.chat_title') }}</button>
                 </div>
             @else
+                <h2 class="sr-only">{{ __('shop.products_heading') }}</h2>
                 <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
                     @foreach ($products as $p)
-                        <x-product-card :product="$p" :eager="$loop->index < 4" wire:key="p-{{ $p->id }}" />
+                        <x-product-card :product="$p" :eager="$loop->index < 4" :priority="$loop->first" wire:key="p-{{ $p->id }}" />
                     @endforeach
                 </div>
                 <div class="mt-8">{{ $products->onEachSide(1)->links() }}</div>

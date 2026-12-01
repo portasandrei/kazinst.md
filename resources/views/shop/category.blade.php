@@ -34,7 +34,7 @@
                             <span class="grid size-7 place-items-center rounded-full bg-ember-50 text-ember-600"><x-icon name="box" class="size-3.5" /></span>
                         @endif
                         {{ $child->name }}
-                        <span class="text-xs text-ink-400 tabular-nums">{{ $child->product_count }}</span>
+                        <span class="text-xs text-ink-600 tabular-nums">{{ $child->product_count }}</span>
                     </a>
                 @endforeach
             </div>

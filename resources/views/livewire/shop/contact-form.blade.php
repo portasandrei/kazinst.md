@@ -23,12 +23,12 @@
                     @error('email')<p id="c-email-err" class="mt-1 text-xs text-rust-600">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label class="label" for="c-phone">{{ __('shop.phone') }} <span class="text-xs font-normal text-ink-400">({{ __('shop.optional') }})</span></label>
+                    <label class="label" for="c-phone">{{ __('shop.phone') }} <span class="text-xs font-normal text-ink-500">({{ __('shop.optional') }})</span></label>
                     <input id="c-phone" type="tel" wire:model="phone" class="field" autocomplete="tel" placeholder="+373 …" maxlength="30" @error('phone') aria-invalid="true" aria-describedby="c-phone-err" @enderror>
                     @error('phone')<p id="c-phone-err" class="mt-1 text-xs text-rust-600">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label class="label" for="c-subject">{{ __('shop.contact_subject') }} <span class="text-xs font-normal text-ink-400">({{ __('shop.optional') }})</span></label>
+                    <label class="label" for="c-subject">{{ __('shop.contact_subject') }} <span class="text-xs font-normal text-ink-500">({{ __('shop.optional') }})</span></label>
                     <input id="c-subject" wire:model="subject" class="field" maxlength="190">
                     @error('subject')<p class="mt-1 text-xs text-rust-600">{{ $message }}</p>@enderror
                 </div>
