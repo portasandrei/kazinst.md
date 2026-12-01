@@ -45,10 +45,6 @@
     {{ $head ?? '' }}
     {{-- Production: the stylesheet is inlined (no render-blocking request; fonts use absolute /build URLs). --}}
     @if (app()->isProduction() && is_file(public_path('build/manifest.json')))
-        {{-- The main font files for this language, fetched before the CSS asks for them (no late font swap). --}}
-        @foreach ($locale === 'ru' ? ['unbounded/files/unbounded-cyrillic', 'onest/files/onest-cyrillic'] : ['unbounded/files/unbounded-latin', 'onest/files/onest-latin'] as $font)
-            <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ \Illuminate\Support\Facades\Vite::asset('node_modules/@fontsource-variable/'.$font.'-wght-normal.woff2') }}">
-        @endforeach
         <style>{!! \Illuminate\Support\Facades\Vite::content('resources/css/app.css') !!}</style>
         @vite('resources/js/app.js')
     @else
