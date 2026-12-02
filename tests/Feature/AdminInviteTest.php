@@ -127,4 +127,24 @@ class AdminInviteTest extends ShopTestCase
     {
         $this->get('/admin/login')->assertOk()->assertSee('aria-controls="password"', false)->assertSee('Show password');
     }
+
+    public function test_only_the_super_admin_deletes_users_and_never_themself(): void
+    {
+        app()->setLocale('en');
+        $editor = $this->user(Role::Editor);
+        $admin = $this->user(Role::Admin);
+        $super = User::ensureSuperAdmin('owner@kazinst.md');
+
+        Livewire::actingAs($admin)->test(Users::class)->assertDontSee('Delete user')->call('delete', $editor->id)->assertForbidden();
+        $this->assertModelExists($editor);
+
+        Livewire::actingAs($super->fresh())->test(Users::class)
+            ->assertSee('Delete user '.$editor->name)
+            ->assertDontSee('Delete user '.$super->name)
+            ->call('delete', $super->id)
+            ->call('delete', $editor->id);
+
+        $this->assertModelExists($super);
+        $this->assertModelMissing($editor);
+    }
 }

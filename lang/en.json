@@ -482,5 +482,11 @@
     "Activate the account first: disabled accounts cannot sign in.": "Activate the account first: disabled accounts cannot sign in.",
     "The email could not be sent. Check the mail settings and try again.": "The email could not be sent. Check the mail settings and try again.",
     "A link was sent less than a minute ago. Wait a moment and try again.": "A link was sent less than a minute ago. Wait a moment and try again.",
-    "A link to set the password was sent to :email.": "A link to set the password was sent to :email."
+    "A link to set the password was sent to :email.": "A link to set the password was sent to :email.",
+    "You cannot delete your own account.": "You cannot delete your own account.",
+    "User deleted.": "User deleted.",
+    "Delete user :name": "Delete user :name",
+    "Delete this user?": "Delete this user?",
+    "The account is removed permanently and signed out everywhere. Orders, leads and chats it handled are kept. This cannot be undone.": "The account is removed permanently and signed out everywhere. Orders, leads and chats it handled are kept. This cannot be undone.",
+    "To only block access, edit the user and untick \"Active account\".": "To only block access, edit the user and untick \"Active account\"."
 }

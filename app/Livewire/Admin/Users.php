@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Enums\Role;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password as PasswordBroker;
 use Illuminate\Support\Str;
@@ -111,6 +112,30 @@ class Users extends AdminComponent
         } else {
             $this->toast(__('User saved.'));
         }
+    }
+
+    /**
+     * Deletes a user. Only the super admin may do it, and never on their own account. Their sign-ins end at
+     * once; what they did stays (orders, leads, chats keep their data, the link to the user becomes empty).
+     */
+    public function delete(int $id): void
+    {
+        abort_unless($this->user()->is_super_admin, 403);
+        $user = User::findOrFail($id);
+        if ($user->is_super_admin || $user->id === $this->user()->id) {
+            $this->toast(__('You cannot delete your own account.'), 'error');
+
+            return;
+        }
+        DB::table('sessions')->where('user_id', $user->id)->delete();
+        DB::table('password_reset_tokens')->where('email', $user->email)->delete();
+        DB::table('password_invite_tokens')->where('email', $user->email)->delete();
+        $user->delete();
+        if ($this->editingId === $id) {
+            $this->showForm = false;
+            $this->editingId = null;
+        }
+        $this->toast(__('User deleted.'));
     }
 
     /** "Send a set-password link" on an existing user. */

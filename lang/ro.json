@@ -482,5 +482,11 @@
     "Activate the account first: disabled accounts cannot sign in.": "Activați mai întâi contul: conturile dezactivate nu se pot autentifica.",
     "The email could not be sent. Check the mail settings and try again.": "Emailul nu a putut fi trimis. Verificați setările de email și încercați din nou.",
     "A link was sent less than a minute ago. Wait a moment and try again.": "Un link a fost trimis acum mai puțin de un minut. Așteptați puțin și încercați din nou.",
-    "A link to set the password was sent to :email.": "Linkul pentru setarea parolei a fost trimis la :email."
+    "A link to set the password was sent to :email.": "Linkul pentru setarea parolei a fost trimis la :email.",
+    "You cannot delete your own account.": "Nu vă puteți șterge propriul cont.",
+    "User deleted.": "Utilizatorul a fost șters.",
+    "Delete user :name": "Șterge utilizatorul :name",
+    "Delete this user?": "Ștergeți acest utilizator?",
+    "The account is removed permanently and signed out everywhere. Orders, leads and chats it handled are kept. This cannot be undone.": "Contul este șters definitiv și deconectat peste tot. Comenzile, lead-urile și conversațiile gestionate rămân. Acțiunea nu poate fi anulată.",
+    "To only block access, edit the user and untick \"Active account\".": "Pentru a bloca doar accesul, editați utilizatorul și debifați „Cont activ”."
 }
