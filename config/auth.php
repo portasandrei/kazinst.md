@@ -99,6 +99,14 @@ return [
             'expire' => 60,
             'throttle' => 60,
         ],
+
+        // "Set your password" links sent from Admin → Users (like WordPress invitations): valid 3 days.
+        'invites' => [
+            'provider' => 'users',
+            'table' => 'password_invite_tokens',
+            'expire' => 60 * 24 * 3,
+            'throttle' => 60,
+        ],
     ],
 
     /*

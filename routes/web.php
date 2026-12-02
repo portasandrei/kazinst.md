@@ -17,11 +17,13 @@ Route::middleware('admin.locale')->group(function () {
     Route::post('admin/forgot-password', [AuthController::class, 'sendResetLink'])->middleware(['guest', 'throttle:5,1'])->name('password.email');
     Route::get('admin/reset-password/{token}', [AuthController::class, 'showReset'])->middleware('guest')->name('password.reset');
     Route::post('admin/reset-password', [AuthController::class, 'resetPassword'])->middleware(['guest', 'throttle:5,1'])->name('password.update');
+    Route::get('admin/set-password/{token}', [AuthController::class, 'showSetPassword'])->middleware('guest')->name('password.invite');
+    Route::post('admin/set-password', [AuthController::class, 'setPassword'])->middleware(['guest', 'throttle:5,1'])->name('password.invite.update');
     Route::post('admin/language/{locale}', [AuthController::class, 'setLocale'])->middleware('throttle:30,1')->name('admin.locale');
 });
 
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.locale', 'ability:dashboard'])->group(function () {
-    Route::get('/', Admin\Dashboard::class)->name('dashboard');
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.locale', 'ability:panel'])->group(function () {
+    Route::get('/', Admin\Dashboard::class)->name('dashboard')->middleware('ability:dashboard');
 
     Route::middleware('ability:products.content')->group(function () {
         Route::get('produse', Admin\Products\Index::class)->name('products');

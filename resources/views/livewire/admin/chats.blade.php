@@ -102,7 +102,7 @@
 
                     <button type="button" @click="del = @js(['id' => $current->id, 'name' => $current->displayName(), 'count' => trans_choice(':count message|:count messages', $current->messages->count()), 'lead' => (bool) $current->lead])" class="btn-ghost mt-4 w-full text-rust-600 ring-rust-200 hover:bg-rust-50 hover:ring-rust-400"><x-icon name="trash" class="size-4" /> {{ __('Delete conversation') }}</button>
                     @if ($current->lead)
-                        <a href="{{ route('admin.leads', ['search' => $current->lead->phone]) }}" wire:navigate class="btn-ghost mt-4 w-full">{{ __('Open the lead (:phone)', ['phone' => $current->lead->phone]) }}</a>
+                        @if (auth()->user()->hasAbility('leads'))<a href="{{ route('admin.leads', ['search' => $current->lead->phone]) }}" wire:navigate class="btn-ghost mt-4 w-full">{{ __('Open the lead (:phone)', ['phone' => $current->lead->phone]) }}</a>@endif
                     @endif
                 </div>
             @else

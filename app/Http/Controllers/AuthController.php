@@ -16,7 +16,7 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
-        return Auth::check() ? redirect()->route('admin.dashboard') : view('admin.login');
+        return Auth::check() ? redirect(Auth::user()->adminHome()) : view('admin.login');
     }
 
     public function login(Request $request)
@@ -29,7 +29,7 @@ class AuthController extends Controller
         }
         $request->session()->regenerate();
 
-        return redirect()->intended(route('admin.dashboard'));
+        return redirect()->intended(Auth::user()->adminHome());
     }
 
     public function logout(Request $request)
@@ -69,23 +69,40 @@ class AuthController extends Controller
 
     public function resetPassword(Request $request)
     {
+        return $this->choosePassword($request, 'users');
+    }
+
+    /** Page of the "set your password" link sent from Admin → Users. */
+    public function showSetPassword(Request $request, string $token)
+    {
+        return view('admin.reset-password', ['token' => $token, 'email' => (string) $request->query('email'), 'invite' => true]);
+    }
+
+    public function setPassword(Request $request)
+    {
+        return $this->choosePassword($request, 'invites');
+    }
+
+    /** Saves the password chosen through a reset link (broker "users") or an invitation link (broker "invites"). */
+    private function choosePassword(Request $request, string $broker)
+    {
         $request->validate([
             'token' => 'required|string',
             'email' => 'required|email',
             'password' => ['required', 'confirmed', PasswordRule::min(10)->letters()->numbers()],
         ]);
 
-        $status = Password::reset(
+        $status = Password::broker($broker)->reset(
             [...$request->only('password', 'password_confirmation', 'token'), 'email' => mb_strtolower(trim($request->string('email')))],
             function (User $user, string $password) {
-                $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+                $user->forceFill(['password' => $password, 'remember_token' => Str::random(60), 'email_verified_at' => $user->email_verified_at ?? now()])->save();
                 event(new PasswordReset($user));
             },
         );
 
         return $status === Password::PASSWORD_RESET
-            ? redirect()->route('login')->with('status', __($status))
-            : back()->withErrors(['email' => __($status)])->onlyInput('email');
+            ? redirect()->route('login')->with('status', $broker === 'invites' ? __('Your password is set. Sign in with your email and the new password.') : __($status))
+            : back()->withErrors(['email' => __($broker === 'invites' && $status === Password::INVALID_TOKEN ? 'This link has expired or was already used. Ask an administrator for a new one.' : $status)])->onlyInput('email');
     }
 
     /** Switches the admin language (saved on the user, or in the session on the sign-in pages). */

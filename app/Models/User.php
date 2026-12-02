@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use App\Enums\Role;
+use App\Notifications\AdminInvite;
 use App\Notifications\AdminResetPassword;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 
 class User extends Authenticatable
@@ -71,6 +73,34 @@ class User extends Authenticatable
         $user->forceFill(['role' => Role::Admin, 'is_active' => true, 'is_super_admin' => true])->save();
 
         return $user;
+    }
+
+    /** First admin screen this user may open: the dashboard, else the first allowed section (chat operators: Chats). */
+    public function adminHome(): string
+    {
+        foreach (['dashboard' => 'admin.dashboard', 'chats' => 'admin.chats', 'orders' => 'admin.orders', 'leads' => 'admin.leads', 'messages' => 'admin.messages'] as $ability => $route) {
+            if ($this->hasAbility($ability)) {
+                return route($route);
+            }
+        }
+
+        return route('login');
+    }
+
+    /**
+     * Emails a "set your password" link (valid 3 days, see auth.passwords.invites). Returns the broker
+     * status: Password::RESET_LINK_SENT, or Password::RESET_THROTTLED when a link went out under a minute ago.
+     */
+    public function sendInvite(): string
+    {
+        $broker = Password::broker('invites');
+        if ($broker->getRepository()->recentlyCreatedToken($this)) {
+            return Password::RESET_THROTTLED;
+        }
+        $token = $broker->createToken($this);
+        $this->notify((new AdminInvite($token))->locale($this->admin_locale ?: 'en'));
+
+        return Password::RESET_LINK_SENT;
     }
 
     /** Reset links point to the admin reset page and use the user's admin language. */
