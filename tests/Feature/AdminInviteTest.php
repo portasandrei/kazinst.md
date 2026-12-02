@@ -22,7 +22,9 @@ class AdminInviteTest extends ShopTestCase
         foreach (['/admin/produse', '/admin/comenzi', '/admin/lead-uri', '/admin/mesaje', '/admin/utilizatori', '/admin/setari'] as $path) {
             $this->actingAs($chat)->get($path)->assertForbidden();
         }
-        Livewire::actingAs($chat)->test(Chats::class)->assertOk();
+        config(['shop.openai.key' => null]);
+        Livewire::actingAs($chat)->test(Chats::class)->assertOk()->assertDontSee('OPENAI_API_KEY');
+        Livewire::actingAs($this->user(Role::Admin))->test(Chats::class)->assertSee('OPENAI_API_KEY');
     }
 
     public function test_chat_operator_signs_in_to_the_chats(): void

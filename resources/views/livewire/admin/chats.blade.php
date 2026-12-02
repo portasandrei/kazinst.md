@@ -1,10 +1,10 @@
 <div wire:poll.5s.visible="refresh" x-data="{ del: null }" @keydown.escape.window="del = null">
     <x-admin.header title="{{ __('Chat conversations') }}" subtitle="{{ __('Conversations with the AI assistant. Reply to answer a visitor yourself.') }}" />
-    @unless ($aiEnabled)
+    @if (! $aiEnabled && auth()->user()->hasAbility('admin')) {{-- setup notice: only admins can act on it --}}
         <div class="mb-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-ink-800 ring-1 ring-amber-600/20">
             <strong>{{ __('OpenAI is not configured.') }}</strong> {{ __('The chat runs in basic mode (keyword search + form). Set') }} <code class="text-xs">OPENAI_API_KEY</code> {{ __('in the file') }} <code class="text-xs">.env</code> {{ __('for AI answers.') }}
         </div>
-    @endunless
+    @endif
 
     <div class="mb-4 flex flex-wrap gap-2">
         @foreach (['' => __('All'), 'unread' => __('Unread'), 'operator' => __('Answered by a person')] as $k => $v)
